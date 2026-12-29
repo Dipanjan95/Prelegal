@@ -11,9 +11,8 @@ const notoSans = Noto_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Mutual NDA creator | Prelegal",
-  description:
-    "Fill in the details, check the agreement and download a Mutual NDA as a PDF.",
+  title: { default: "Prelegal", template: "%s | Prelegal" },
+  description: "Draft common legal agreements.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

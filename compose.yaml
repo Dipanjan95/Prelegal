@@ -1,0 +1,8 @@
+name: prelegal
+
+services:
+  app:
+    build: .
+    image: prelegal
+    # Only this computer can connect, because there is no real sign-in yet.
+    ports: ["127.0.0.1:${PRELEGAL_PORT:-8000}:8000"]

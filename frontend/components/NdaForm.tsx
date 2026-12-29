@@ -5,6 +5,7 @@ import {
   type FieldId,
   type NdaValues,
 } from "@/lib/nda-values";
+import { INPUT_STYLE, LABEL_STYLE } from "./styles";
 
 type FormState = {
   values: NdaValues;
@@ -97,9 +98,6 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-const INPUT_STYLE =
-  "w-full rounded-sm border border-line bg-white px-3 py-2 text-base aria-invalid:border-2 aria-invalid:border-alert disabled:bg-desk disabled:text-muted";
-
 function TextField({
   values,
   errors,
@@ -130,7 +128,7 @@ function TextField({
 
   return (
     <div>
-      <label htmlFor={field} className="mb-1 block font-semibold">
+      <label htmlFor={field} className={LABEL_STYLE}>
         {label}
       </label>
       {rows ? <textarea rows={rows} {...input} /> : <input type={type} {...input} />}
@@ -164,7 +162,7 @@ function TermField({
     value,
     checked: values[field] === value,
     onChange: () => onChange(field, value),
-    className: "size-4 accent-ink",
+    className: "size-4 accent-primary",
   });
 
   return (
