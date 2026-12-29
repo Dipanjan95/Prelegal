@@ -31,7 +31,7 @@ export function LoginForm() {
         </label>
         <input id="password" type="password" className={INPUT_STYLE} />
       </div>
-      <button type="submit" className={SUBMIT_BUTTON_STYLE}>
+      <button type="submit" className={`${SUBMIT_BUTTON_STYLE} w-full`}>
         Sign in
       </button>
     </form>

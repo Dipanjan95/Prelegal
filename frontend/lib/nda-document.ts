@@ -9,6 +9,8 @@ import { parseMarkdown } from "./markdown";
 import {
   cleanText,
   FIELD_LABELS,
+  formatDate,
+  formatYears,
   isEffectiveDate,
   isInUse,
   isYearCount,
@@ -111,7 +113,7 @@ function fillBlank(field: FieldId, values: NdaValues): Inline {
   if (isYearField(field)) {
     if (!isInUse(field, values)) return { text: "___ year(s)" };
     if (!isYearCount(value)) return missing;
-    return { text: value === "1" ? "1 year" : `${value} years` };
+    return { text: formatYears(value) };
   }
 
   switch (field) {
@@ -125,14 +127,6 @@ function fillBlank(field: FieldId, values: NdaValues): Inline {
     default:
       return value ? { text: value } : missing;
   }
-}
-
-/** Formats a date input's value ("2026-12-29") as "December 29, 2026". */
-function formatDate(isoDate: string): string {
-  return new Date(`${isoDate}T00:00:00Z`).toLocaleDateString("en-US", {
-    dateStyle: "long",
-    timeZone: "UTC",
-  });
 }
 
 /** Names the download after both companies, using only filename-safe characters. */

@@ -6,3 +6,8 @@ services:
     image: prelegal
     # Only this computer can connect, because there is no real sign-in yet.
     ports: ["127.0.0.1:${PRELEGAL_PORT:-8000}:8000"]
+    # Compose reads these from .env, or from the environment. All are optional.
+    environment:
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      PRELEGAL_LLM_MODEL: ${PRELEGAL_LLM_MODEL:-}
+      PRELEGAL_LLM_REASONING: ${PRELEGAL_LLM_REASONING:-}

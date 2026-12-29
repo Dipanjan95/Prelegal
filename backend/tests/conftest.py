@@ -4,8 +4,19 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+from app import llm
 from app.config import Settings
 from app.main import create_app
+
+
+@pytest.fixture(autouse=True)
+def no_real_ai(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Stops tests from calling the real model, which costs money and has a limit."""
+
+    def fail(**_):
+        pytest.fail("A test called the real AI model")
+
+    monkeypatch.setattr(llm, "completion", fail)
 
 
 @pytest.fixture
@@ -16,7 +27,11 @@ def settings(tmp_path: Path) -> Settings:
     (static_dir / "index.html").write_text("Login page")
     (static_dir / "nda" / "index.html").write_text("NDA page")
     (static_dir / "404.html").write_text("Not found page")
-    return Settings(database_path=tmp_path / "data" / "test.db", static_dir=static_dir)
+    return Settings(
+        database_path=tmp_path / "data" / "test.db",
+        static_dir=static_dir,
+        openrouter_api_key="test-key",
+    )
 
 
 @pytest.fixture
