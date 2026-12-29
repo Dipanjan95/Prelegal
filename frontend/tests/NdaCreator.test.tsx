@@ -24,9 +24,10 @@ async function fillInEverything() {
   }
 }
 
-beforeEach(() => {
+beforeEach(async () => {
   vi.mocked(downloadPdf).mockReset();
   render(<NdaCreator template={template} />);
+  await userEvent.click(screen.getByRole("button", { name: "Edit details" }));
 });
 afterEach(cleanup);
 

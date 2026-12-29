@@ -8,7 +8,7 @@ The available documents are covered in the catalog.json file in the project root
 
 @catalog.json
 
-The current implementation supports only the Mutual NDA, which the user fills in with a form. Sign-in is a placeholder that accepts anything, and the users table is not used yet. Still to be built: AI chat (PL-5), the other document types (PL-6), and real sign-up and sign-in with saved documents (PL-7).
+The current implementation supports only the Mutual NDA, which the user fills in by chatting with an AI or by editing a form. Sign-in is a placeholder that accepts anything, and the users table is not used yet. Still to be built: the other document types (PL-6) and real sign-up and sign-in with saved documents (PL-7).
 
 ## Development process
 

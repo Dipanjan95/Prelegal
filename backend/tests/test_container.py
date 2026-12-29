@@ -27,6 +27,11 @@ def test_the_container_serves_the_app(path: str, content_type: str, text: str):
     assert text in response.text
 
 
+def test_the_container_has_the_chat():
+    # An empty request is rejected before it reaches the AI model.
+    assert httpx2.post(f"{URL}/api/chat", json={}).status_code == 422
+
+
 def test_the_container_serves_the_pdf_fonts():
     response = httpx2.get(f"{URL}/fonts/NotoSans-Regular.ttf")
     assert response.status_code == 200

@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from app.api import health
+from app.api import chat, health
 from app.config import Settings
 from app.database import create_database
 
@@ -27,6 +27,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.settings = settings
     app.include_router(health.router, prefix="/api")
+    app.include_router(chat.router, prefix="/api")
     # This matches every path, so it has to come after the API.
     app.mount("/", StaticFiles(directory=settings.static_dir, html=True))
     return app

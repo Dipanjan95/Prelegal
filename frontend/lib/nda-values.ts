@@ -102,6 +102,24 @@ export function isYearField(field: FieldId): boolean {
   return field in YEAR_FIELDS;
 }
 
+/** The term that a year count belongs to, or the field itself. */
+export function termOf(field: FieldId): FieldId {
+  return YEAR_FIELDS[field] ?? field;
+}
+
+/** Formats a year count, such as "1 year". */
+export function formatYears(count: string): string {
+  return count === "1" ? "1 year" : `${count} years`;
+}
+
+/** Formats a date input's value ("2026-12-29") as "December 29, 2026". */
+export function formatDate(isoDate: string): string {
+  return new Date(`${isoDate}T00:00:00Z`).toLocaleDateString("en-US", {
+    dateStyle: "long",
+    timeZone: "UTC",
+  });
+}
+
 /** Whether a year count is a whole number from 1 to 99. */
 export function isYearCount(value: string): boolean {
   return /^[1-9]\d?$/.test(value);
