@@ -18,6 +18,7 @@ import {
 } from "@/lib/nda-values";
 import { AgreementPreview } from "./AgreementPreview";
 import { NdaForm } from "./NdaForm";
+import { SUBMIT_BUTTON_STYLE } from "./styles";
 
 export function NdaCreator({ template }: { template: NdaTemplate }) {
   const today = useToday();
@@ -63,7 +64,7 @@ export function NdaCreator({ template }: { template: NdaTemplate }) {
   }
 
   return (
-    <main className="lg:grid lg:h-dvh lg:grid-cols-[minmax(24rem,32rem)_1fr]">
+    <main className="border-t-4 border-accent lg:grid lg:h-dvh lg:grid-cols-[minmax(24rem,32rem)_1fr]">
       <form
         noValidate
         onSubmit={handleSubmit}
@@ -86,7 +87,7 @@ export function NdaCreator({ template }: { template: NdaTemplate }) {
           <button
             type="submit"
             disabled={download === "preparing"}
-            className="w-full rounded-sm bg-ink px-5 py-3 font-semibold text-white hover:bg-[#1f3a6b] disabled:opacity-70"
+            className={SUBMIT_BUTTON_STYLE}
           >
             {download === "preparing" ? "Preparing PDF…" : "Download PDF"}
           </button>
