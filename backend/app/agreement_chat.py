@@ -107,6 +107,7 @@ def answer(settings: Settings, definitions: Definitions, request: ChatRequest) -
 
     chosen = definitions.get(model_reply.document, current)
     same = state if chosen is current else None
+    looks_back = has_earlier_details(request)
     values = same.values if same else {}
     suggested = same.suggested if same else []
     asked = same.needed[:ASKED_AT_ONCE] if same and not same.is_new else []
@@ -130,7 +131,7 @@ def answer(settings: Settings, definitions: Definitions, request: ChatRequest) -
             # Models sometimes repeat values that have not changed.
             changed = {id: new for id, new in changed.items() if new != values.get(id, "")}
             # When the model looks back, it can find a value that was corrected since.
-            is_old = same and same.is_new and words(change.value) not in words(latest)
+            is_old = looks_back and words(change.value) not in words(latest)
             if changed and is_old and values.get(field.id):
                 rejected.append(field.id)
                 continue
@@ -141,6 +142,15 @@ def answer(settings: Settings, definitions: Definitions, request: ChatRequest) -
         updates=updates,
         rejected=[id for id in dict.fromkeys(rejected) if id not in updates],
     )
+
+
+def has_earlier_details(request: ChatRequest) -> bool:
+    """
+    Whether to look for details in the user's earlier messages, because the open
+    agreement is new. There are none when the user comes back to a saved document.
+    """
+    messages = [message for message in request.messages if message.role == "user"]
+    return bool(request.agreement and request.agreement.is_new and len(messages) > 1)
 
 
 def reply_shape(definitions: Definitions, shown: list[Definition]) -> type[BaseModel]:
@@ -187,7 +197,7 @@ def system_prompt(
     ]
     if current or named:
         sections.append(CHANGE_RULES)
-    if request.agreement and request.agreement.is_new:
+    if has_earlier_details(request):
         sections.append(
             "This agreement was only just opened. In `changes`, also list the details that "
             "the user gave earlier in the conversation."

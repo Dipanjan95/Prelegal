@@ -1,5 +1,6 @@
 import { memo } from "react";
 import type { AgreementDocument, Block, Inline, Section } from "@/lib/document";
+import { BackingSheet } from "./BackingSheet";
 
 /** Shows the agreement as paper stapled to a lawyer's blue backing sheet. */
 export function AgreementPreview({ agreement }: { agreement: AgreementDocument }) {
@@ -15,27 +16,16 @@ export function AgreementPreview({ agreement }: { agreement: AgreementDocument }
 /** The standard terms are long and never change, so they are only drawn once. */
 const PreviewSection = memo(function PreviewSection({ blocks, footnote }: Section) {
   return (
-    <div className="relative bg-blueback px-2 pt-9 pb-2 sm:px-3 sm:pb-3">
-      <Staple className="left-1/4" />
-      <Staple className="right-1/4" />
-      <div className="bg-white px-5 py-8 text-sm leading-relaxed text-black sm:px-12 sm:py-12">
+    <BackingSheet>
+      <div className="px-5 py-8 text-sm leading-relaxed text-black sm:px-12 sm:py-12">
         {blocks.map((block, index) => (
           <PreviewBlock key={index} block={block} />
         ))}
         {footnote && <p className="mt-8 text-xs text-neutral-600">{footnote}</p>}
       </div>
-    </div>
+    </BackingSheet>
   );
 });
-
-function Staple({ className }: { className: string }) {
-  return (
-    <span
-      aria-hidden
-      className={`absolute top-4 h-[3px] w-7 rounded-full bg-[#dfe5ee] shadow-[0_1px_1px_#41587c] ${className}`}
-    />
-  );
-}
 
 const HEADINGS = {
   1: { tag: "h2", className: "mb-4 text-2xl font-bold" },

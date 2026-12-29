@@ -1,3 +1,4 @@
+import { ApiError, request } from "./api";
 import {
   activeFields,
   fieldsOf,
@@ -44,8 +45,6 @@ const MAX_MESSAGES = 20;
 const MAX_MESSAGE_LENGTH = 10_000;
 const MAX_VALUE_LENGTH = 20_000;
 
-const UNREACHABLE = "Prelegal couldn’t reach the AI. Check your connection and try again.";
-
 /**
  * Sends the conversation to the AI, along with the state of the agreement.
  * `isNewDocument` asks it to look for details that were given before the user
@@ -61,18 +60,18 @@ export async function askAi(
     throw new ChatError("That message is too long. Split it into shorter ones.");
   }
 
-  const response = await fetch("/api/chat", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      messages: messages.slice(-MAX_MESSAGES),
-      today,
-      agreement: state && { ...describeState(state), isNew: isNewDocument },
-    }),
-  }).catch(() => null);
-  const body = await response?.json().catch(() => null);
-  if (response?.ok && body) return body;
-  throw new ChatError(typeof body?.detail === "string" ? body.detail : UNREACHABLE);
+  const body = {
+    messages: messages.slice(-MAX_MESSAGES),
+    today,
+    agreement: state && { ...describeState(state), isNew: isNewDocument },
+  };
+  try {
+    return await request<ChatReply>("POST", "/chat", body);
+  } catch (error) {
+    if (!(error instanceof ApiError)) throw error;
+    const isSignedOut = error.status === 401;
+    throw new ChatError(isSignedOut ? "Sign in again, then send your message." : error.message);
+  }
 }
 
 function describeState({ definition, values, edits }: ChatState) {

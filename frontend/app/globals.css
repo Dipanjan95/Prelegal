@@ -22,4 +22,8 @@
     outline: 3px solid var(--color-primary);
     outline-offset: 2px;
   }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
 }

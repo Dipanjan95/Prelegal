@@ -5,7 +5,7 @@ A platform for drafting common legal agreements
 
 🚧 This project is in progress and is expected to be completed within 1 week (by 5 January 2027).
 
-Prelegal creates 11 kinds of agreement, from a Mutual NDA to a Data Processing Agreement. The sign-in screen is a placeholder: it accepts anything, and nothing typed there is sent or saved.
+Prelegal creates 11 kinds of agreement, from a Mutual NDA to a Data Processing Agreement. Users sign up, and their documents are saved as they work.
 
 ## Run Prelegal
 
@@ -32,7 +32,7 @@ $env:PRELEGAL_PORT = 8010
 scripts\start-windows.ps1
 ```
 
-The database is temporary. It is created from scratch every time Prelegal starts.
+**Accounts and documents are erased every time Prelegal starts**, because the database is temporary. Download anything that you want to keep. A page that is still open keeps its work: when you sign up again there, it is saved again.
 
 ### Set up the AI chat
 
@@ -55,13 +55,15 @@ The default model is free, but it can be slow, and OpenRouter allows 50 requests
 
 Tell the AI in the chat what you need, or choose an agreement from the list. If Prelegal can't create a document, the AI suggests the closest one that it can. Then give the details in the chat, check the live preview, and download the agreement as a PDF.
 
-After each reply, the chat lists what was recorded, because the AI can make mistakes. You can correct anything in **Edit details**, or fill in a whole agreement there without using the AI. If you change to another agreement, the details of the first one are kept.
+Your work is saved as you go. **My documents** lists what you have made, and shows what is still missing. If you open a document again, the details are there, but the earlier chat isn't.
+
+After each reply, the chat lists what was recorded, because the AI can make mistakes. You can correct anything in **Edit details**, or fill in a whole agreement there without using the AI. If you change to another agreement, that is a new document, and the first one stays in My documents.
 
 Some details change the contract if they are left out, such as the limit on liability. For those, you have to give a value or choose "None", and Prelegal explains what that means.
 
-**This is not legal advice.** The standard terms are by [Common Paper](https://commonpaper.com). For every agreement except the Mutual NDA, Prelegal makes the cover page and writes the explanations. Ask a lawyer to check an agreement before you use it.
+**This is not legal advice.** Every document is a draft, and says so on each page of the PDF. The standard terms are by [Common Paper](https://commonpaper.com). For every agreement except the Mutual NDA, Prelegal makes the cover page and writes the explanations. Ask a lawyer to check an agreement before you use it.
 
-**Privacy:** when you send a chat message, the conversation and all the details of the open agreement go to OpenRouter and the company that runs the AI model. The default free model may use them for training, so don't include anything confidential. If you don't use the chat, nothing you enter leaves the browser. Prelegal itself doesn't store any of it, so reloading the page clears everything.
+**Privacy:** when you send a chat message, the conversation and all the details of the open agreement go to OpenRouter and the company that runs the AI model. The default free model may use them for training, so don't include anything confidential. If you don't use the chat, the details stay on the computer that runs Prelegal, in its temporary database. Passwords are stored only as hashes.
 
 ## Development
 
@@ -79,7 +81,7 @@ The chat also needs the backend, which is described below. If port 8000 is in us
 
 Other commands: `npm test`, `npm run lint` and `npm run build`.
 
-**Backend** (`backend/`, FastAPI and SQLite): needs [uv](https://docs.astral.sh/uv/). It serves the site from `frontend/out`, so run `npm run build` in `frontend` first.
+**Backend** (`backend/`, FastAPI and SQLite, which it empties each time it starts or reloads): needs [uv](https://docs.astral.sh/uv/). It serves the site from `frontend/out`, so run `npm run build` in `frontend` first.
 
 ```bash
 cd backend

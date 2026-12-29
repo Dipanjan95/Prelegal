@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { AgreementCreator } from "@/components/AgreementCreator";
 import { downloadPdf } from "@/pdf/download-pdf";
-import { choices, documentResponse } from "./fixtures";
+import { choices, documentResponse, saveResponse } from "./fixtures";
 
 vi.mock("@/pdf/download-pdf", () => ({ downloadPdf: vi.fn() }));
 
@@ -34,7 +34,9 @@ const fetchMock = vi.fn(async (url: string) => documentResponse(url)!);
 beforeEach(async () => {
   vi.mocked(downloadPdf).mockReset();
   fetchMock.mockClear();
-  vi.stubGlobal("fetch", fetchMock);
+  vi.stubGlobal("fetch", async (url: string, init?: RequestInit) =>
+    saveResponse(url, init) ?? fetchMock(url),
+  );
   render(<AgreementCreator choices={choices} />);
   await open("Mutual Non-Disclosure Agreement");
 });
@@ -179,6 +181,9 @@ test("an agreement that can't be loaded can be tried again", async () => {
   fetchMock.mockResolvedValueOnce(new Response("", { status: 500 }));
   await press(/^AI Addendum/);
   expect(await screen.findByText(/The agreement couldn’t be loaded/)).toBeTruthy();
+  // The chat stays, because there are no details to edit yet.
+  expect(screen.getByRole("log")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Edit details" })).toBeNull();
   await press("Try again");
   expect(await screen.findByRole("region", { name: "Agreement preview" })).toBeTruthy();
 });

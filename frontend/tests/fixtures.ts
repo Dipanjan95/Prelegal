@@ -53,6 +53,17 @@ export function fillIn(definition: Definition): Values {
   return values;
 }
 
+/** Everything that was saved during a test, starting with the first. */
+export const saves: { id: string; kind: string; edits: Values; startedOn: string }[] =
+  [];
+
+/** Accepts documents, as the backend does. */
+export function saveResponse(url: string, init?: RequestInit): Response | null {
+  if (init?.method !== "PUT") return null;
+  saves.push({ id: url.split("/").at(-1)!, ...JSON.parse(init.body as string) });
+  return new Response(null, { status: 204 });
+}
+
 /** Answers requests for the files with the agreements, as the built site does. */
 export function documentResponse(url: string): Response | null {
   const id = url.match(/^\/documents\/(.+)\.json$/)?.[1];

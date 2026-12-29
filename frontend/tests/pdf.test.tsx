@@ -4,6 +4,7 @@ import { expect, test } from "vitest";
 import type { AgreementDocument } from "@/lib/document";
 import { buildAgreement } from "@/lib/agreement";
 import { cleanText, isPrintable, validate } from "@/lib/values";
+import { DRAFT_NOTICE } from "@/lib/disclaimer";
 import { AgreementPdf } from "@/pdf/AgreementPdf";
 import { registerFonts } from "@/pdf/fonts";
 import { COMPLETE_VALUES, contentsOf, definitions, fillIn, nda, plainText, templateOf } from "./fixtures";
@@ -70,7 +71,7 @@ test("the longest details allowed all stay on the page", async () => {
   for (const text of expectedText(agreement)) expect(printed).toContain(text);
 
   // Everything except the footer, which is 8pt text about 30pt from the bottom.
-  const body = pages.flat().filter((line) => line.text.trim() && !/^Page |^Cover page adapted/.test(line.text));
+  const body = pages.flat().filter((line) => line.text.trim() && !/^Page |^Cover page adapted|^Draft\. /.test(line.text));
   expect(Math.min(...body.map((line) => line.y))).toBeGreaterThan(60);
 });
 
@@ -116,8 +117,10 @@ test.each(definitions.filter(({ id }) => id !== "mutual-nda"))(
   "the PDF of the $name is complete and tidy",
   async (definition) => {
     const agreement = buildAgreement(templateOf(definition.id), fillIn(definition));
-    const isFooter = ({ text }: Line) => /^(Page \d+ of \d+|Cover page by Prelegal\..*)$/.test(text);
-    const pages = (await pdfLines(agreement)).map((lines) => lines.filter((l) => !isFooter(l)));
+    const isFooter = ({ text }: Line) => /^(Page \d+ of \d+|Cover page by Prelegal\..*|Draft\. .*)$/.test(text);
+    const allPages = await pdfLines(agreement);
+    for (const lines of allPages) expect(lines.map((l) => l.text)).toContain(DRAFT_NOTICE);
+    const pages = allPages.map((lines) => lines.filter((l) => !isFooter(l)));
     const body = withoutSpaces(pages.flat().map((line) => line.text).join(""));
     for (const text of expectedText(agreement)) expect(body).toContain(text);
     for (const block of agreement.sections[1].blocks) {

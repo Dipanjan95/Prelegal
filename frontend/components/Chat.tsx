@@ -16,20 +16,21 @@ export type ChatAnswer = {
 
 type Entry = ChatMessage & Partial<ChatAnswer>;
 
-const GREETING: Entry = {
-  role: "assistant",
-  content:
-    "Hi, I can help you create a legal agreement. What do you need it for? If you already know which agreement you want, tell me its name and the companies involved.",
-};
+const GREETING =
+  "Hi, I can help you create a legal agreement. What do you need it for? If you already know which agreement you want, tell me its name and the companies involved.";
 
 export function Chat({
   hidden,
+  greeting = GREETING,
   onAsk,
 }: {
   hidden: boolean;
+  greeting?: string;
   onAsk: (messages: ChatMessage[]) => Promise<ChatAnswer>;
 }) {
-  const [entries, setEntries] = useState([GREETING]);
+  const [entries, setEntries] = useState<Entry[]>([
+    { role: "assistant", content: greeting },
+  ]);
   const [draft, setDraft] = useState("");
   const [isWaiting, setIsWaiting] = useState(false);
   const [error, setError] = useState("");
@@ -95,10 +96,6 @@ export function Chat({
           tabIndex={0}
           className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-6 sm:px-8"
         >
-          <p className="text-sm text-muted">
-            Your messages and the details of the agreement go to an outside AI
-            service, which may train on them. Don’t include anything confidential.
-          </p>
           {entries.map((entry, index) => (
             <ChatEntry key={index} entry={entry} />
           ))}
@@ -123,12 +120,17 @@ export function Chat({
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               onKeyDown={handleKeyDown}
+              aria-describedby="chat-privacy"
               className={`${INPUT_STYLE} resize-none`}
             />
             <button type="submit" disabled={isWaiting} className={SUBMIT_BUTTON_STYLE}>
               Send
             </button>
           </div>
+          <p id="chat-privacy" className="mt-2 text-sm text-muted">
+            The AI is an outside service that may train on what you enter. Leave
+            out anything confidential.
+          </p>
         </form>
       </div>
     </>
