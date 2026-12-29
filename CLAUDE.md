@@ -8,7 +8,7 @@ The available documents are covered in the catalog.json file in the project root
 
 @catalog.json
 
-The current implementation supports only the Mutual NDA, which the user fills in by chatting with an AI or by editing a form. Sign-in is a placeholder that accepts anything, and the users table is not used yet. Still to be built: the other document types (PL-6) and real sign-up and sign-in with saved documents (PL-7).
+The current implementation supports all 11 document types. The user chooses one and fills it in by chatting with an AI, or by using a list and a form. What Prelegal asks for each document is in the documents directory, which the backend and the frontend both read. Sign-in is a placeholder that accepts anything, and the users table is not used yet. Still to be built: real sign-up and sign-in with saved documents (PL-7).
 
 ## Development process
 

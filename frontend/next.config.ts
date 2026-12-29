@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 
 const sharedConfig: NextConfig = {
-  // The backend finds a page such as /nda/ by its index.html, which needs the
+  // The backend finds a page such as /create/ by its index.html, which needs the
   // trailing slash.
   trailingSlash: true,
   turbopack: {

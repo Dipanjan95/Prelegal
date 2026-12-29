@@ -5,7 +5,7 @@ A platform for drafting common legal agreements
 
 🚧 This project is in progress and is expected to be completed within 1 week (by 5 January 2027).
 
-Prelegal can create one document so far, a Mutual NDA. The sign-in screen is a placeholder: it accepts anything, and nothing typed there is sent or saved.
+Prelegal creates 11 kinds of agreement, from a Mutual NDA to a Data Processing Agreement. The sign-in screen is a placeholder: it accepts anything, and nothing typed there is sent or saved.
 
 ## Run Prelegal
 
@@ -51,13 +51,17 @@ Everything else works without a key. To use a different AI model, add these to `
 
 The default model is free, but it can be slow, and OpenRouter allows 50 requests a day until you have bought 10 credits. Each message in the chat is one request.
 
-## Mutual NDA creator
+## Create an agreement
 
-Tell the AI about your agreement in the chat, check the live preview, and download the agreement as a PDF. After each reply, the chat lists what was recorded, because the AI can make mistakes. You can correct anything in **Edit details**, or fill in the whole NDA there without using the AI.
+Tell the AI in the chat what you need, or choose an agreement from the list. If Prelegal can't create a document, the AI suggests the closest one that it can. Then give the details in the chat, check the live preview, and download the agreement as a PDF.
 
-**Privacy:** when you send a chat message, the conversation and all the details of the NDA go to OpenRouter and the company that runs the AI model. The default free model may use them for training, so don't include anything confidential. If you don't use the chat, nothing you enter leaves the browser. Prelegal itself doesn't store any of it, so reloading the page clears everything.
+After each reply, the chat lists what was recorded, because the AI can make mistakes. You can correct anything in **Edit details**, or fill in a whole agreement there without using the AI. If you change to another agreement, the details of the first one are kept.
 
-The wording comes from `templates/`, which is read when the frontend is built. If a change to those files leaves a bracketed blank that the app does not recognise, the build fails rather than producing a wrong NDA.
+Some details change the contract if they are left out, such as the limit on liability. For those, you have to give a value or choose "None", and Prelegal explains what that means.
+
+**This is not legal advice.** The standard terms are by [Common Paper](https://commonpaper.com). For every agreement except the Mutual NDA, Prelegal makes the cover page and writes the explanations. Ask a lawyer to check an agreement before you use it.
+
+**Privacy:** when you send a chat message, the conversation and all the details of the open agreement go to OpenRouter and the company that runs the AI model. The default free model may use them for training, so don't include anything confidential. If you don't use the chat, nothing you enter leaves the browser. Prelegal itself doesn't store any of it, so reloading the page clears everything.
 
 ## Development
 
@@ -84,5 +88,14 @@ uv run pytest
 ```
 
 If you have no `.env` file, leave out `--env-file ../.env`.
+
+### Add or change an agreement
+
+Each agreement has an entry in `catalog.json`, and two files:
+
+- `templates/` has its standard terms. The build fails if they contain anything that Prelegal can't show, rather than producing a wrong agreement.
+- `documents/` has a JSON file with what Prelegal asks for, and with the names that the AI recognizes. `frontend/lib/definitions.ts` explains its properties. The frontend tests check that it covers every detail that the terms refer to.
+
+To add one, also change the number of agreements that the tests expect. Check each explanation of what "none" means against the standard terms, because users decide what to sign based on it.
 
 The API is documented at `/api/docs`. To test a running container as well, set `PRELEGAL_URL` to its address, such as `http://127.0.0.1:8000`, before you run `pytest`. The tests never call the AI model.

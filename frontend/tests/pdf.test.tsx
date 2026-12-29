@@ -2,15 +2,13 @@ import { renderToBuffer } from "@react-pdf/renderer";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { expect, test } from "vitest";
 import type { AgreementDocument } from "@/lib/document";
-import { loadNdaTemplate } from "@/lib/load-nda-template";
-import { buildNda } from "@/lib/nda-document";
-import { cleanText, isPrintable, validate } from "@/lib/nda-values";
+import { buildAgreement } from "@/lib/agreement";
+import { cleanText, isPrintable, validate } from "@/lib/values";
 import { AgreementPdf } from "@/pdf/AgreementPdf";
 import { registerFonts } from "@/pdf/fonts";
-import { COMPLETE_VALUES, contentsOf, plainText } from "./fixtures";
+import { COMPLETE_VALUES, contentsOf, definitions, fillIn, nda, plainText, templateOf } from "./fixtures";
 
 registerFonts("public/fonts");
-const template = await loadNdaTemplate();
 
 type Line = { text: string; y: number };
 
@@ -43,7 +41,7 @@ function expectedText({ sections }: AgreementDocument): string[] {
 }
 
 test("the PDF contains the whole agreement, with the terms on a new page", async () => {
-  const agreement = buildNda(template, COMPLETE_VALUES);
+  const agreement = buildAgreement(nda, COMPLETE_VALUES);
   const pages = await pdfPages(agreement);
   const body = withoutSpaces(pages.join(""));
   for (const text of expectedText(agreement)) expect(body).toContain(text);
@@ -64,9 +62,9 @@ test("the longest details allowed all stay on the page", async () => {
     ...COMPLETE_VALUES,
     party1Company: wide, party1Name: wide, party1Title: wide, party1Address: address,
   };
-  expect(validate(values)).toEqual({});
+  expect(validate(nda.definition, values)).toEqual({});
 
-  const agreement = buildNda(template, values);
+  const agreement = buildAgreement(nda, values);
   const pages = await pdfLines(agreement);
   const printed = withoutSpaces(pages.flat().map((line) => line.text).join(""));
   for (const text of expectedText(agreement)) expect(printed).toContain(text);
@@ -78,14 +76,14 @@ test("the longest details allowed all stay on the page", async () => {
 
 test("long addresses wrap without gaining a hyphen", async () => {
   const party1Address = "a.very.long.mailbox.name.for.legal.notices@subdomain.example-company.com";
-  const pages = await pdfPages(buildNda(template, { ...COMPLETE_VALUES, party1Address }));
+  const pages = await pdfPages(buildAgreement(nda, { ...COMPLETE_VALUES, party1Address }));
   expect(withoutSpaces(pages[0] + pages[1])).toContain(party1Address);
 });
 
 test("long modifications run onto more pages, evenly spaced and complete", async () => {
   const changes = Array.from({ length: 700 }, (_, i) => `Change number ${i + 1}.`);
   const values = { ...COMPLETE_VALUES, modifications: changes.join("\n") };
-  const pages = await pdfLines(buildNda(template, values));
+  const pages = await pdfLines(buildAgreement(nda, values));
   expect(pages.length).toBeGreaterThan(10);
 
   const found = pages.map((lines) => lines.filter((line) => line.text.startsWith("Change")));
@@ -96,22 +94,61 @@ test("long modifications run onto more pages, evenly spaced and complete", async
 });
 
 test("clauses and the signature block are never split across pages", async () => {
-  const agreement = buildNda(template, COMPLETE_VALUES);
+  const agreement = buildAgreement(nda, COMPLETE_VALUES);
   const pages = (await pdfPages(agreement)).map(withoutSpaces);
   const page = (text: string) => pages.findIndex((content) => content.includes(withoutSpaces(text)));
   expect(page("By signing this Cover Page")).toBe(page("Notice Address"));
   for (const block of agreement.sections[1].blocks) {
     if (block.kind !== "clause") continue;
-    expect(page(`${block.number}.${plainText(block.content)}`)).toBeGreaterThan(0);
+    expect(page(`${block.label}${plainText(block.content)}`)).toBeGreaterThan(0);
   }
 });
 
 test("no line starts with punctuation", async () => {
-  const pages = await pdfLines(buildNda(template, COMPLETE_VALUES));
+  const pages = await pdfLines(buildAgreement(nda, COMPLETE_VALUES));
   const lineStarts = pages.flatMap((lines) =>
     lines.filter((line, i) => line.text.trim() && line.y !== lines[i - 1]?.y),
   );
   expect(lineStarts.filter((line) => /^[,.;:)”]/.test(line.text))).toEqual([]);
+});
+
+test.each(definitions.filter(({ id }) => id !== "mutual-nda"))(
+  "the PDF of the $name is complete and tidy",
+  async (definition) => {
+    const agreement = buildAgreement(templateOf(definition.id), fillIn(definition));
+    const isFooter = ({ text }: Line) => /^(Page \d+ of \d+|Cover page by Prelegal\..*)$/.test(text);
+    const pages = (await pdfLines(agreement)).map((lines) => lines.filter((l) => !isFooter(l)));
+    const body = withoutSpaces(pages.flat().map((line) => line.text).join(""));
+    for (const text of expectedText(agreement)) expect(body).toContain(text);
+    for (const block of agreement.sections[1].blocks) {
+      if (block.kind !== "clause") continue;
+      expect(body).toContain(block.label + withoutSpaces(plainText(block.content)));
+    }
+
+    const lineStarts = pages.flatMap((lines) =>
+      lines.filter((line, i) => line.text.trim() && line.y !== lines[i - 1]?.y),
+    );
+    expect(lineStarts.filter((line) => /^[,.;:)”]/.test(line.text))).toEqual([]);
+
+    // No page ends with the title of a section.
+    const titles = agreement.sections[1].blocks.flatMap((block) =>
+      block.kind === "clause" && block.depth === 0 ? [plainText(block.content)] : [],
+    );
+    for (const lines of pages) {
+      expect(titles).not.toContain(lines.filter((line) => line.text.trim()).at(-1)?.text);
+    }
+  },
+  20_000,
+);
+
+test("no hyphen is added where a line breaks next to a highlighted word", async () => {
+  const words = Array.from({ length: 400 }, (_, i) => `Word${"x".repeat(i % 17)}`);
+  const content = words.flatMap((text) => [{ text, variable: true }, { text: ", and " }]);
+  const pages = await pdfPages({
+    title: "Highlights",
+    sections: [{ blocks: [{ kind: "paragraph", content }] }],
+  });
+  expect(pages.join("").replace(/Page \d+ of \d+/g, "")).not.toContain("-");
 });
 
 test("every character the form accepts can be copied from the PDF", async () => {

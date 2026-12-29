@@ -1,0 +1,116 @@
+{
+  "id": "ai-addendum",
+  "name": "AI Addendum",
+  "template": "AI-Addendum.md",
+  "aliases": [
+    "ai addendum",
+    "ai agreement",
+    "artificial intelligence addendum",
+    "ai terms"
+  ],
+  "summary": "Adds rules for AI features, such as model training, to an existing agreement.",
+  "pageTitle": "Cover Page",
+  "intro": "This Cover Page adds the terms below to the Agreement named here. It incorporates the Common Paper AI Addendum Standard Terms Version 1.0, which are posted at https://commonpaper.com/standards/ai-addendum/1.0/ and follow this page.",
+  "parties": [
+    {
+      "role": "Provider",
+      "who": "The company that supplies the AI features"
+    },
+    {
+      "role": "Customer",
+      "who": "The company that uses them"
+    }
+  ],
+  "addressLabel": null,
+  "groups": [
+    {
+      "title": "Agreement",
+      "fields": [
+        {
+          "id": "mainAgreement",
+          "label": "Agreement",
+          "type": "text",
+          "need": "required",
+          "hint": "The agreement that this addendum adds to, and its date"
+        },
+        {
+          "id": "product",
+          "label": "Product",
+          "type": "text",
+          "need": "optional",
+          "hint": "The product with the AI features"
+        }
+      ]
+    },
+    {
+      "title": "Training and improvement",
+      "fields": [
+        {
+          "id": "trainingData",
+          "label": "Training Data",
+          "type": "wording",
+          "need": "decide",
+          "hint": "The customer’s data that the provider may train AI models on",
+          "help": "Unless this is filled in, the Provider may not train AI models on what the Customer puts in or gets out. Example: inputs with personal details removed.",
+          "ifNone": "The Provider may not train AI models on the Customer’s inputs or outputs.",
+          "keywords": [
+            "train"
+          ],
+          "terms": [
+            "Training Data"
+          ]
+        },
+        {
+          "id": "trainingPurposes",
+          "label": "Training Purposes",
+          "type": "wording",
+          "need": "required",
+          "hint": "What the training is for",
+          "help": "The Provider may only train models for these purposes. Example: to improve the Provider’s own search feature.",
+          "terms": [
+            "Training Purposes"
+          ],
+          "when": {
+            "field": "trainingData"
+          }
+        },
+        {
+          "id": "trainingRestrictions",
+          "label": "Training Restrictions",
+          "type": "wording",
+          "need": "decide",
+          "hint": "Limits on the training",
+          "help": "These are any limits on how the Provider trains models. Example: no models that are shared with other companies.",
+          "ifNone": "There are no extra limits on the training that is allowed.",
+          "keywords": [
+            "restrict",
+            "limit"
+          ],
+          "terms": [
+            "Training Restrictions"
+          ],
+          "when": {
+            "field": "trainingData"
+          }
+        },
+        {
+          "id": "improvementRestrictions",
+          "label": "Improvement Restrictions",
+          "type": "wording",
+          "need": "decide",
+          "hint": "Limits on using the customer’s data to improve the AI in other ways",
+          "help": "Section 1.4 lets the Provider use the Customer’s inputs and outputs to improve its AI system without training models. These are any limits on that. Example: no people may read the inputs.",
+          "ifNone": "The Provider may use the Customer’s inputs and outputs to improve its AI system in ways other than training, as Section 1.4 allows.",
+          "keywords": [
+            "improve",
+            "restrict",
+            "limit"
+          ],
+          "terms": [
+            "Improvement Restrictions"
+          ]
+        }
+      ]
+    }
+  ]
+}

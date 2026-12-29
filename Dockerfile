@@ -1,9 +1,10 @@
-# Build the frontend, which reads the agreements from ../templates.
+# Build the frontend, which reads the agreements from ../documents and ../templates.
 FROM node:24-slim AS frontend
 WORKDIR /app/frontend
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
+COPY documents /app/documents
 COPY templates /app/templates
 COPY frontend ./
 RUN npm run build
@@ -16,10 +17,11 @@ ENV UV_COMPILE_BYTECODE=1 UV_NO_CACHE=1 UV_PYTHON_DOWNLOADS=never
 COPY backend/pyproject.toml backend/uv.lock ./
 RUN uv sync --locked --no-dev
 COPY backend/app ./app
+COPY documents /app/documents
 COPY --from=frontend /app/frontend/out /app/static
 
 # The copied files keep their permissions, which may only let their owner in.
-RUN chmod -R a+rX app /app/static \
+RUN chmod -R a+rX app /app/documents /app/static \
   && useradd --system prelegal \
   && install -d -o prelegal /app/data
 USER prelegal

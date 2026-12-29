@@ -14,9 +14,10 @@ pytestmark = pytest.mark.skipif(not URL, reason="PRELEGAL_URL is not set")
     ("path", "content_type", "text"),
     [
         ("/", "text/html", "Sign in"),
-        ("/nda/", "text/html", "Create a Mutual NDA"),
+        ("/create/", "text/html", "Create an agreement"),
         # The page data that the browser loads when moving between pages.
-        ("/nda/index.txt", "text/plain", "NdaCreator"),
+        ("/create/index.txt", "text/plain", "AgreementCreator"),
+        ("/documents/pilot.json", "application/json", "Pilot Period"),
         ("/api/health", "application/json", "ok"),
     ],
 )

@@ -1,0 +1,244 @@
+{
+  "id": "data-processing",
+  "name": "Data Processing Agreement",
+  "template": "DPA.md",
+  "aliases": [
+    "data processing agreement",
+    "data processing addendum",
+    "dpa",
+    "gdpr agreement"
+  ],
+  "summary": "Sets the rules when one company processes personal data for another, for example under the GDPR.",
+  "pageTitle": "Cover Page",
+  "intro": "This Cover Page incorporates the Common Paper Data Processing Agreement Standard Terms, which follow it. It contains the details of the data processing and the information for Annexes I, II and III.",
+  "parties": [
+    {
+      "role": "Provider",
+      "who": "The company that processes the personal data"
+    },
+    {
+      "role": "Customer",
+      "who": "The company that the data is processed for"
+    }
+  ],
+  "addressLabel": "Address",
+  "groups": [
+    {
+      "title": "Agreement",
+      "fields": [
+        {
+          "id": "mainAgreement",
+          "label": "Agreement",
+          "type": "text",
+          "need": "required",
+          "hint": "The main agreement that this DPA adds to, and its date",
+          "terms": [
+            "Agreement"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Annex I(A): the parties",
+      "fields": [
+        {
+          "id": "customerRole",
+          "label": "Customer’s role",
+          "type": "choice",
+          "need": "required",
+          "options": [
+            "Controller",
+            "Processor"
+          ],
+          "hint": "A controller decides why and how the data is used. A processor handles it for someone else."
+        },
+        {
+          "id": "providerSecurityContact",
+          "label": "Provider Security Contact",
+          "type": "text",
+          "need": "required",
+          "hint": "Where the customer sends security questions, such as an email address",
+          "terms": [
+            "Provider Security Contact"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Annex I(B): the processing",
+      "fields": [
+        {
+          "id": "subjectMatter",
+          "label": "Subject matter",
+          "type": "long",
+          "need": "required",
+          "hint": "The service that the data is processed for"
+        },
+        {
+          "id": "natureAndPurpose",
+          "label": "Nature and Purpose of Processing",
+          "type": "long",
+          "need": "required",
+          "hint": "What is done with the data, and why",
+          "terms": [
+            "Nature and Purpose of Processing"
+          ]
+        },
+        {
+          "id": "categoriesOfPersonalData",
+          "label": "Categories of Personal Data",
+          "type": "long",
+          "need": "required",
+          "hint": "Such as names, email addresses and usage records",
+          "terms": [
+            "Categories of Personal Data"
+          ]
+        },
+        {
+          "id": "categoriesOfDataSubjects",
+          "label": "Categories of Data Subjects",
+          "type": "long",
+          "need": "required",
+          "hint": "Whose data it is, such as the customer’s employees or users",
+          "terms": [
+            "Categories of Data Subjects"
+          ]
+        },
+        {
+          "id": "specialCategoryData",
+          "label": "Special Category Data",
+          "type": "long",
+          "need": "decide",
+          "hint": "Sensitive data, such as health, biometric or religious information",
+          "ifNone": "The agreement records that no sensitive data will be processed. If any will be sent, list it here so that safeguards can be set.",
+          "keywords": [
+            "sensitive",
+            "special",
+            "health",
+            "biometric"
+          ],
+          "terms": [
+            "Special Category Data"
+          ]
+        },
+        {
+          "id": "specialCategorySafeguards",
+          "label": "Special Category Data Restrictions or Safeguards",
+          "type": "long",
+          "need": "required",
+          "hint": "Extra protection for the sensitive data, such as encryption and limited access",
+          "terms": [
+            "Special Category Data Restrictions or Safeguards"
+          ],
+          "when": {
+            "field": "specialCategoryData"
+          }
+        },
+        {
+          "id": "durationOfProcessing",
+          "label": "Duration of Processing",
+          "type": "text",
+          "need": "required",
+          "hint": "Such as for as long as the Agreement lasts",
+          "terms": [
+            "Duration of Processing"
+          ]
+        },
+        {
+          "id": "frequencyOfTransfer",
+          "label": "Frequency of Transfer",
+          "type": "text",
+          "need": "required",
+          "hint": "How often data is sent, such as continuously",
+          "terms": [
+            "Frequency of Transfer"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Transfers from the EEA",
+      "fields": [
+        {
+          "id": "eeaTransfers",
+          "label": "Personal data sent out of the EEA",
+          "type": "choice",
+          "need": "required",
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "hint": "Whether the customer in the European Economic Area sends personal data to the provider outside it"
+        },
+        {
+          "id": "governingMemberState",
+          "label": "Governing Member State",
+          "type": "text",
+          "need": "required",
+          "hint": "The EU country whose laws and courts apply to the transfers, such as Ireland",
+          "terms": [
+            "Governing Member State"
+          ],
+          "when": {
+            "field": "eeaTransfers",
+            "is": "Yes"
+          }
+        },
+        {
+          "id": "supervisoryAuthority",
+          "label": "Competent supervisory authority",
+          "type": "text",
+          "need": "required",
+          "hint": "The data protection regulator responsible, such as the Irish Data Protection Commission",
+          "when": {
+            "field": "eeaTransfers",
+            "is": "Yes"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Annex II: security",
+      "fields": [
+        {
+          "id": "securityPolicy",
+          "label": "Security Policy",
+          "type": "long",
+          "need": "required",
+          "hint": "The security standards that the provider is audited against, such as SOC 2 Type II",
+          "terms": [
+            "Security Policy"
+          ]
+        },
+        {
+          "id": "securityMeasures",
+          "label": "Technical and organizational security measures",
+          "type": "long",
+          "need": "required",
+          "hint": "How the data is protected, such as encryption, access controls and backups"
+        }
+      ]
+    },
+    {
+      "title": "Annex III: subprocessors",
+      "fields": [
+        {
+          "id": "approvedSubprocessors",
+          "label": "Approved Subprocessors",
+          "type": "long",
+          "need": "decide",
+          "hint": "Other companies that will process the data: the name, country and task of each",
+          "ifNone": "The Provider can’t use another company to process the data until the Customer approves it. If the Provider gives notice of a new one and the Customer doesn’t object within 30 days, it counts as approved under Section 2.6(a).",
+          "keywords": [
+            "subprocessor",
+            "vendor",
+            "other compan"
+          ],
+          "terms": [
+            "Approved Subprocessors"
+          ]
+        }
+      ]
+    }
+  ]
+}

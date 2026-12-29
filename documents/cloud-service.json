@@ -1,0 +1,237 @@
+{
+  "id": "cloud-service",
+  "name": "Cloud Service Agreement",
+  "template": "CSA.md",
+  "aliases": [
+    "cloud service agreement",
+    "csa",
+    "saas agreement",
+    "saas contract",
+    "software as a service agreement",
+    "cloud services agreement"
+  ],
+  "summary": "Sells access to cloud software (SaaS).",
+  "pageTitle": "Cover Page",
+  "intro": "This Cover Page includes the Order Form and the Key Terms. It incorporates the Common Paper Cloud Service Agreement Standard Terms Version 3.0, which are posted at https://commonpaper.com/standards/cloud-service-agreement/3.0/ and follow this page.",
+  "parties": [
+    {
+      "role": "Provider",
+      "who": "The company that sells the cloud service"
+    },
+    {
+      "role": "Customer",
+      "who": "The company that buys and uses it"
+    }
+  ],
+  "addressLabel": "Notice Address",
+  "groups": [
+    {
+      "title": "Order Form",
+      "fields": [
+        {
+          "id": "cloudService",
+          "label": "Cloud Service",
+          "type": "long",
+          "need": "required",
+          "hint": "What the customer is buying"
+        },
+        {
+          "id": "orderDate",
+          "label": "Order Date",
+          "type": "date",
+          "need": "required",
+          "default": "today",
+          "hint": "When the subscription starts",
+          "terms": [
+            "Order Date"
+          ]
+        },
+        {
+          "id": "subscriptionPeriod",
+          "label": "Subscription Period",
+          "type": "text",
+          "need": "required",
+          "hint": "How long each subscription lasts before it renews, such as 12 months",
+          "terms": [
+            "Subscription Period",
+            "Subscription Periods"
+          ]
+        },
+        {
+          "id": "nonRenewalNoticeDate",
+          "label": "Non-Renewal Notice Date",
+          "type": "text",
+          "need": "required",
+          "hint": "The last day to say that you don’t want to renew, such as 30 days before the Subscription Period ends. Otherwise the agreement renews automatically.",
+          "terms": [
+            "Non-Renewal Notice Date"
+          ]
+        },
+        {
+          "id": "fees",
+          "label": "Fees",
+          "type": "long",
+          "need": "required",
+          "hint": "The price and what it covers, such as $12,000 a year for 25 users"
+        },
+        {
+          "id": "paymentTerms",
+          "label": "Payment terms",
+          "type": "text",
+          "need": "required",
+          "hint": "When and how to pay, such as invoiced yearly and due in 30 days"
+        },
+        {
+          "id": "currency",
+          "label": "Currency",
+          "type": "text",
+          "need": "optional",
+          "hint": "Only if it isn’t U.S. dollars"
+        },
+        {
+          "id": "technicalSupport",
+          "label": "Technical Support",
+          "type": "long",
+          "need": "decide",
+          "hint": "The support that the customer gets",
+          "ifNone": "The Provider doesn’t have to give any technical support under Section 1.2.",
+          "keywords": [
+            "support"
+          ],
+          "terms": [
+            "Technical Support"
+          ]
+        },
+        {
+          "id": "usageLimits",
+          "label": "Usage limits",
+          "type": "text",
+          "need": "optional",
+          "hint": "Such as the number of users"
+        }
+      ]
+    },
+    {
+      "title": "Key Terms",
+      "fields": [
+        {
+          "id": "effectiveDate",
+          "label": "Effective Date",
+          "type": "date",
+          "need": "required",
+          "default": "today",
+          "hint": "When the agreement starts",
+          "terms": [
+            "Effective Date"
+          ]
+        },
+        {
+          "id": "governingLaw",
+          "label": "Governing Law",
+          "type": "text",
+          "need": "required",
+          "hint": "The state or country whose laws apply, such as the State of Delaware",
+          "terms": [
+            "Governing Law"
+          ]
+        },
+        {
+          "id": "chosenCourts",
+          "label": "Chosen Courts",
+          "type": "text",
+          "need": "required",
+          "hint": "Where disputes are heard, such as the state and federal courts in New Castle County, Delaware",
+          "terms": [
+            "Chosen Courts"
+          ]
+        },
+        {
+          "id": "generalCapAmount",
+          "label": "General Cap Amount",
+          "type": "text",
+          "need": "decide",
+          "hint": "The most that either party can owe: an amount, or a formula such as the fees paid in the last 12 months",
+          "ifNone": "There is no limit in Section 8.1 on what either party can owe.",
+          "nonePrints": "No limit",
+          "keywords": [
+            "cap",
+            "liab",
+            "owe"
+          ],
+          "terms": [
+            "General Cap Amount"
+          ]
+        },
+        {
+          "id": "liabilityExceptions",
+          "label": "Exceptions to Section 8 (Limitation of Liability)",
+          "type": "wording",
+          "need": "optional",
+          "hint": "Claims that the liability limits don’t cover",
+          "help": "Section 8 limits what each party can owe. These are any claims that the limits don’t apply to. Example: a party’s duty to defend the other."
+        },
+        {
+          "id": "providerCoveredClaims",
+          "label": "Provider Covered Claims",
+          "type": "wording",
+          "need": "decide",
+          "hint": "Claims by outsiders that the Provider must defend and pay for",
+          "help": "If someone outside the agreement makes one of these claims against the Customer, the Provider must defend the Customer and pay the costs. Example: a claim that the cloud service infringes someone’s intellectual property.",
+          "ifNone": "The Provider has no duty under Section 9.1 to defend the Customer or pay for claims by outsiders.",
+          "keywords": [
+            "claim",
+            "indemni",
+            "defend"
+          ],
+          "terms": [
+            "Provider Covered Claims",
+            "Provider Covered Claim"
+          ]
+        },
+        {
+          "id": "customerCoveredClaims",
+          "label": "Customer Covered Claims",
+          "type": "wording",
+          "need": "decide",
+          "hint": "Claims by outsiders that the Customer must defend and pay for",
+          "help": "If someone outside the agreement makes one of these claims against the Provider, the Customer must defend the Provider and pay the costs. Example: a claim about content that the Customer put into the cloud service.",
+          "ifNone": "The Customer has no duty under Section 9.1 to defend the Provider or pay for claims by outsiders.",
+          "keywords": [
+            "claim",
+            "indemni",
+            "defend"
+          ],
+          "terms": [
+            "Customer Covered Claims",
+            "Customer Covered Claim"
+          ]
+        },
+        {
+          "id": "dpa",
+          "label": "DPA",
+          "type": "text",
+          "need": "optional",
+          "hint": "The parties’ data processing agreement and its date, if they have one",
+          "terms": [
+            "DPA"
+          ]
+        },
+        {
+          "id": "permittedProhibitedData",
+          "label": "Prohibited Data that is allowed",
+          "type": "wording",
+          "need": "optional",
+          "hint": "Sensitive data that the customer may use with the service",
+          "help": "Section 3.2 doesn’t allow sensitive data, such as health records, in the service unless it is listed here."
+        },
+        {
+          "id": "attachedDocuments",
+          "label": "Attached documents",
+          "type": "long",
+          "need": "optional",
+          "hint": "Policies or other documents that are part of this agreement"
+        }
+      ]
+    }
+  ]
+}

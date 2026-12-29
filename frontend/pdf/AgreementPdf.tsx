@@ -6,6 +6,7 @@ import {
   Text,
   View,
 } from "@react-pdf/renderer";
+import type { ComponentProps } from "react";
 import type { AgreementDocument, Block, Inline } from "@/lib/document";
 import { PDF_FONT } from "./fonts";
 
@@ -27,7 +28,14 @@ const styles = StyleSheet.create({
   heading3: { fontSize: 11, fontWeight: "bold", marginTop: 8, marginBottom: 2 },
   paragraph: { marginBottom: 6, ...body },
   numbered: { flexDirection: "row", marginBottom: 7 },
-  clauseNumber: { width: 22, ...body },
+  clauseLabel: { width: 28, ...body },
+  details: { marginBottom: 10, borderTop: "0.75pt solid #000" },
+  detail: {
+    flexDirection: "row",
+    paddingVertical: 4,
+    borderBottom: "0.5pt solid #999",
+  },
+  detailLabel: { width: "32%", paddingRight: 8, fontWeight: "bold", ...body },
   option: { flexDirection: "row", marginBottom: 3 },
   tickBox: {
     width: 10,
@@ -81,7 +89,7 @@ export function AgreementPdf({ agreement }: { agreement: AgreementDocument }) {
             <PdfBlock
               key={blockIndex}
               block={block}
-              introducesTable={blocks[blockIndex + 1]?.kind === "table"}
+              next={blocks[blockIndex + 1]}
             />
           ))}
           <View fixed style={styles.footer}>
@@ -98,48 +106,77 @@ export function AgreementPdf({ agreement }: { agreement: AgreementDocument }) {
   );
 }
 
+/** By depth. The second level lines up with the first, whose text is a title. */
+const CLAUSE_INDENTS = [0, 0, 28, 56];
+
+/** Text longer than this can be split between pages. */
+const LONGEST_UNSPLIT_TEXT = 1200;
+
 /** Room for the signature table, to keep it on the same page as its statement. */
 const TABLE_HEIGHT = 320;
 
-function PdfBlock({
-  block,
-  introducesTable,
-}: {
-  block: Block;
-  introducesTable: boolean;
-}) {
+/**
+ * Text whose lines only break at spaces. Otherwise react-pdf adds a hyphen when a
+ * line breaks where the style changes, such as before the comma in "**Fees**,".
+ */
+function AgreementText(props: ComponentProps<typeof Text>) {
+  return <Text hyphenationPenalty={NEVER_BREAK} {...props} />;
+}
+
+/** The value that react-pdf's line breaking treats as infinite. */
+const NEVER_BREAK = 10_000;
+
+function PdfBlock({ block, next }: { block: Block; next?: Block }) {
   switch (block.kind) {
     case "heading":
       return (
-        <Text style={HEADING_STYLES[block.level]} minPresenceAhead={40}>
+        <AgreementText style={HEADING_STYLES[block.level]} minPresenceAhead={40}>
           <PdfInlines content={block.content} />
-        </Text>
+        </AgreementText>
       );
     case "paragraph":
       return (
-        <Text
+        <AgreementText
           style={styles.paragraph}
-          minPresenceAhead={introducesTable ? TABLE_HEIGHT : undefined}
+          minPresenceAhead={next?.kind === "table" ? TABLE_HEIGHT : undefined}
         >
           <PdfInlines content={block.content} />
-        </Text>
+        </AgreementText>
       );
     case "clause":
       return (
-        <View style={styles.numbered} wrap={false}>
-          <Text style={styles.clauseNumber}>{block.number}.</Text>
-          <Text style={styles.itemText}>
+        <View
+          style={[styles.numbered, { marginLeft: CLAUSE_INDENTS[block.depth] }]}
+          wrap={isLong(block.content)}
+          // Keep a title, or the start of a list, with the clause that follows it.
+          minPresenceAhead={next?.kind === "clause" && next.depth > block.depth ? 40 : undefined}
+        >
+          <AgreementText style={styles.clauseLabel}>{block.label}</AgreementText>
+          <AgreementText style={styles.itemText}>
             <PdfInlines content={block.content} />
-          </Text>
+          </AgreementText>
+        </View>
+      );
+    case "details":
+      return (
+        <View style={styles.details}>
+          {block.rows.map(({ label, content }) => (
+            <View key={label} style={styles.detail} wrap={isLong(content)}>
+              <AgreementText style={styles.detailLabel}>{label}</AgreementText>
+              <AgreementText style={styles.itemText}>
+                <PdfInlines content={content} />
+              </AgreementText>
+            </View>
+          ))}
         </View>
       );
     case "option":
       return (
         <View style={styles.option} wrap={false}>
           <Text style={styles.tickBox}>{block.ticked ? "X" : ""}</Text>
-          <Text style={styles.itemText}>
+          <AgreementText style={styles.itemText}>
             <PdfInlines content={block.content} />
-          </Text>
+          </AgreementText>
         </View>
       );
     case "table":
@@ -148,7 +185,7 @@ function PdfBlock({
           {block.rows.map((cells, rowIndex) => (
             <View key={rowIndex} style={styles.row} wrap={false}>
               {cells.map((content, cellIndex) => (
-                <Text
+                <AgreementText
                   key={cellIndex}
                   style={[
                     styles.cell,
@@ -157,13 +194,18 @@ function PdfBlock({
                   ]}
                 >
                   <PdfInlines content={content} />
-                </Text>
+                </AgreementText>
               ))}
             </View>
           ))}
         </View>
       );
   }
+}
+
+function isLong(content: Inline[]): boolean {
+  const length = content.reduce((total, part) => total + part.text.length, 0);
+  return length > LONGEST_UNSPLIT_TEXT;
 }
 
 function PdfInlines({ content }: { content: Inline[] }) {
@@ -175,9 +217,15 @@ function PdfInlines({ content }: { content: Inline[] }) {
         </Link>
       );
     }
-    if (part.bold) {
+    if (part.bold || part.variable) {
       return (
-        <Text key={index} style={{ fontWeight: "bold" }}>
+        <Text
+          key={index}
+          style={{
+            fontWeight: part.bold ? "bold" : undefined,
+            backgroundColor: part.variable ? "#e3eefa" : undefined,
+          }}
+        >
           {part.text}
         </Text>
       );

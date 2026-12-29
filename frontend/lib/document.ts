@@ -5,6 +5,8 @@ export type Inline = {
   hint?: boolean;
   href?: string;
   missing?: boolean;
+  /** A term whose meaning is given on the cover page. */
+  variable?: boolean;
 };
 
 /** A blank in a template, to be replaced by the value of the named field. */
@@ -17,7 +19,8 @@ export type Choice = { field: string; value: string };
 export type Block<Content = Inline, Ticked = boolean> =
   | { kind: "heading"; level: 1 | 2 | 3; content: Content[] }
   | { kind: "paragraph"; content: Content[] }
-  | { kind: "clause"; number: number; content: Content[] }
+  | { kind: "clause"; label: string; depth: number; content: Content[] }
+  | { kind: "details"; rows: { label: string; content: Content[] }[] }
   | { kind: "option"; ticked: Ticked; content: Content[] }
   | { kind: "table"; rows: Content[][][] };
 

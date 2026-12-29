@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { NdaCreator } from "@/components/NdaCreator";
-import { loadNdaTemplate } from "@/lib/load-nda-template";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { AgreementCreator } from "@/components/AgreementCreator";
 import { downloadPdf } from "@/pdf/download-pdf";
+import { choices, documentResponse } from "./fixtures";
 
 vi.mock("@/pdf/download-pdf", () => ({ downloadPdf: vi.fn() }));
 
-const template = await loadNdaTemplate();
+/** Answers for the AI. Requests for the agreements' files don't count. */
 const fetchMock = vi.fn<typeof fetch>();
 
 const preview = () => within(screen.getByRole("region", { name: "Agreement preview" }));
@@ -17,8 +17,16 @@ const input = () => screen.getByLabelText<HTMLTextAreaElement>("Your message");
 const say = (text: string) => userEvent.type(input(), `${text}{Enter}`);
 const show = (view: string) => userEvent.click(screen.getByRole("button", { name: view }));
 
-const answer = (updates = {}, rejected: string[] = [], reply = "Noted.") =>
-  Response.json({ reply, updates, rejected });
+const answer = (
+  updates = {},
+  rejected: string[] = [],
+  reply = "Noted.",
+  document: string | null = "mutual-nda",
+) => Response.json({ reply, document, updates, rejected });
+const openFromList = async (name: string) => {
+  await userEvent.click(screen.getByRole("button", { name: new RegExp(`^${name}`) }));
+  await screen.findByRole("region", { name: "Agreement preview" });
+};
 const sentBody = (call = 0) => JSON.parse(fetchMock.mock.calls[call][1]!.body as string);
 
 /** Makes the AI wait until the test gives its answer. */
@@ -31,19 +39,94 @@ function holdAnswer() {
 beforeEach(() => {
   fetchMock.mockReset();
   vi.mocked(downloadPdf).mockReset();
-  vi.stubGlobal("fetch", fetchMock);
-  render(<NdaCreator template={template} />);
+  vi.stubGlobal("fetch", async (url: string, init?: RequestInit) =>
+    documentResponse(url) ?? fetchMock(url, init),
+  );
+  render(<AgreementCreator choices={choices} />);
 });
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
 
-test("the page opens on the chat, without calling the AI", () => {
-  expect(conversation().getByText(/I can help you create a Mutual NDA/)).toBeTruthy();
-  expect(screen.queryByRole("textbox", { name: "Governing law" })).toBeNull();
-  expect(fetchMock).not.toHaveBeenCalled();
+describe("before an agreement is chosen", () => {
+  test("the page shows the chat and every agreement, without calling the AI", () => {
+    expect(conversation().getByText(/I can help you create a legal agreement/)).toBeTruthy();
+    expect(within(screen.getByRole("list")).getAllByRole("button")).toHaveLength(11);
+    expect(screen.queryByRole("button", { name: "Edit details" })).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  test("the AI can answer without opening one", async () => {
+    fetchMock.mockResolvedValueOnce(answer({}, [], "I can’t make a will.", null));
+    await say("I need a will");
+    expect(await conversation().findByText("I can’t make a will.")).toBeTruthy();
+    expect(conversation().queryByText(/recorded/i)).toBeNull();
+    expect(sentBody().agreement).toBeNull();
+    expect(screen.getByRole("region", { name: "Choose an agreement" })).toBeTruthy();
+  });
+
+  test("the AI can open one and fill it in from the same message", async () => {
+    fetchMock.mockResolvedValueOnce(
+      answer({ party1Company: "Acme", pilotPeriod: "60 days" }, [], "Let’s start.", "pilot"),
+    );
+    await say("A pilot agreement for Acme, 60 days");
+    expect(await conversation().findByText("Opened the Pilot Agreement")).toBeTruthy();
+    expect(conversation().getByText("Pilot Period: 60 days")).toBeTruthy();
+    expect(conversation().getByText("Provider company: Acme")).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "Pilot Agreement" })).toBeTruthy();
+    expect(preview().getByText("60 days")).toBeTruthy();
+  });
 });
+
+describe("changing to another agreement", () => {
+  test("the AI is asked to look back for details the first time", async () => {
+    fetchMock.mockImplementation(async () => answer({}, [], "Noted.", "pilot"));
+    await openFromList("Pilot Agreement");
+    await say("Hello");
+    await conversation().findByText("Noted.");
+    await say("Hello again");
+    await waitFor(() => expect(conversation().getAllByText("Noted.")).toHaveLength(2));
+    expect(sentBody(0).agreement).toMatchObject({ document: "pilot", isNew: true });
+    expect(sentBody(1).agreement).toMatchObject({ document: "pilot", isNew: false });
+  });
+
+  test("the AI doesn't replace details that are already in the other one", async () => {
+    await openFromList("Pilot Agreement");
+    await show("Edit details");
+    await userEvent.type(screen.getByLabelText("Pilot Period"), "30 days");
+    await userEvent.click(screen.getByRole("button", { name: "Change agreement" }));
+    await openFromList("AI Addendum");
+
+    fetchMock.mockResolvedValueOnce(
+      answer({ pilotPeriod: "60 days", product: "Scanner" }, [], "Noted.", "pilot"),
+    );
+    await say("Back to the pilot");
+    expect(await conversation().findByText("Product: Scanner")).toBeTruthy();
+    expect(conversation().getByText(/Not recorded: Pilot Period/)).toBeTruthy();
+    expect(preview().getByText("30 days")).toBeTruthy();
+  });
+
+  test("a late answer goes to the agreement it was about", async () => {
+    await openFromList("Pilot Agreement");
+    const give = holdAnswer();
+    await say("60 days");
+    await userEvent.click(screen.getByRole("button", { name: "Change agreement" }));
+    await openFromList("AI Addendum");
+    give(answer({ pilotPeriod: "60 days" }, [], "Noted.", "pilot"));
+    expect(await conversation().findByText("Recorded in the Pilot Agreement")).toBeTruthy();
+    expect(conversation().queryByText(/^Opened/)).toBeNull();
+    expect(screen.getByRole("heading", { level: 1, name: "AI Addendum" })).toBeTruthy();
+
+    await userEvent.click(screen.getByRole("button", { name: "Change agreement" }));
+    await openFromList("Pilot Agreement");
+    expect(preview().getByText("60 days")).toBeTruthy();
+  });
+});
+
+describe("the chat about an agreement", () => {
+  beforeEach(() => openFromList("Mutual Non-Disclosure Agreement"));
+
 
 test("an answer fills in the agreement and lists what was recorded", async () => {
   fetchMock.mockResolvedValueOnce(
@@ -66,7 +149,7 @@ test("open-ended terms and dates are listed in words", async () => {
     }),
   );
   await say("Keep it going");
-  expect(await conversation().findByText("MNDA term: until either party ends it")).toBeTruthy();
+  expect(await conversation().findByText("MNDA term: until terminated")).toBeTruthy();
   expect(conversation().getByText("Term of confidentiality: forever")).toBeTruthy();
   expect(conversation().getByText("Effective date: February 1, 2027")).toBeTruthy();
 });
@@ -80,18 +163,22 @@ test("the AI is told what is recorded, suggested and missing", async () => {
   await conversation().findByText("Nothing new was recorded.");
 
   expect(fetchMock.mock.calls[1][0]).toBe("/api/chat");
-  const { messages, today, values, suggested, problems } = sentBody(1);
+  const { messages, today, agreement } = sentBody(1);
   expect(messages.map((message: { role: string }) => message.role)).toEqual([
     "assistant", "user", "assistant", "user",
   ]);
   expect(messages[3]).toEqual({ role: "user", content: "Hello" });
-  expect(values.governingLaw).toBe("Delaware");
-  expect(values.effectiveDate).toBe(today);
-  expect(suggested).toEqual([
-    "purpose", "effectiveDate", "confidentialityTerm", "confidentialityYears",
+  expect(agreement.document).toBe("mutual-nda");
+  expect(agreement.values.governingLaw).toBe("Delaware");
+  expect(agreement.values.effectiveDate).toBe(today);
+  expect(agreement.values).not.toHaveProperty("jurisdiction");
+  expect(agreement.suggested).toEqual(["purpose", "effectiveDate", "confidentialityTerm"]);
+  expect(agreement.needed).toEqual([
+    "party1Company", "party2Company", "jurisdiction",
+    "party1Name", "party1Address", "party2Name", "party2Address",
   ]);
-  expect(problems).toContain("Jurisdiction is required");
-  expect(problems).not.toContain("Governing law is required");
+  expect(agreement.extras).toEqual(["modifications", "party1Title", "party2Title"]);
+  expect(agreement.problems).toEqual([]);
 });
 
 test("a value that could not be used is pointed out", async () => {
@@ -242,4 +329,5 @@ test("an NDA completed in the chat can be downloaded from there", async () => {
   expect(vi.mocked(downloadPdf).mock.calls[0][1]).toBe(
     "Mutual-NDA-party1-Company-party2-Company.pdf",
   );
+});
 });

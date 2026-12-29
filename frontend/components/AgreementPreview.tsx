@@ -1,24 +1,32 @@
-import type { AgreementDocument, Block, Inline } from "@/lib/document";
+import { memo } from "react";
+import type { AgreementDocument, Block, Inline, Section } from "@/lib/document";
 
 /** Shows the agreement as paper stapled to a lawyer's blue backing sheet. */
 export function AgreementPreview({ agreement }: { agreement: AgreementDocument }) {
   return (
     <div className="mx-auto max-w-[52rem] space-y-8">
-      {agreement.sections.map(({ blocks, footnote }, index) => (
-        <div key={index} className="relative bg-blueback px-2 pt-9 pb-2 sm:px-3 sm:pb-3">
-          <Staple className="left-1/4" />
-          <Staple className="right-1/4" />
-          <div className="bg-white px-5 py-8 text-sm leading-relaxed text-black sm:px-12 sm:py-12">
-            {blocks.map((block, blockIndex) => (
-              <PreviewBlock key={blockIndex} block={block} />
-            ))}
-            {footnote && <p className="mt-8 text-xs text-neutral-600">{footnote}</p>}
-          </div>
-        </div>
+      {agreement.sections.map((section, index) => (
+        <PreviewSection key={index} {...section} />
       ))}
     </div>
   );
 }
+
+/** The standard terms are long and never change, so they are only drawn once. */
+const PreviewSection = memo(function PreviewSection({ blocks, footnote }: Section) {
+  return (
+    <div className="relative bg-blueback px-2 pt-9 pb-2 sm:px-3 sm:pb-3">
+      <Staple className="left-1/4" />
+      <Staple className="right-1/4" />
+      <div className="bg-white px-5 py-8 text-sm leading-relaxed text-black sm:px-12 sm:py-12">
+        {blocks.map((block, index) => (
+          <PreviewBlock key={index} block={block} />
+        ))}
+        {footnote && <p className="mt-8 text-xs text-neutral-600">{footnote}</p>}
+      </div>
+    </div>
+  );
+});
 
 function Staple({ className }: { className: string }) {
   return (
@@ -34,6 +42,9 @@ const HEADINGS = {
   2: { tag: "h3", className: "mb-2 font-bold" },
   3: { tag: "h4", className: "mt-5 mb-1 text-base font-bold" },
 } as const;
+
+/** By depth. The second level lines up with the first, whose text is a title. */
+const CLAUSE_INDENTS = ["", "", "ml-10", "ml-20"];
 
 const CELL = "border border-black p-1.5 wrap-anywhere sm:p-2";
 
@@ -55,12 +66,25 @@ function PreviewBlock({ block }: { block: Block }) {
       );
     case "clause":
       return (
-        <div className="mb-3 flex">
-          <span className="w-8 shrink-0">{block.number}.</span>
-          <p>
+        <div className={`mb-3 flex ${CLAUSE_INDENTS[block.depth]}`}>
+          <span className="w-10 shrink-0">{block.label}</span>
+          <p className="min-w-0">
             <Inlines content={block.content} />
           </p>
         </div>
+      );
+    case "details":
+      return (
+        <dl className="mb-6 border-t border-black">
+          {block.rows.map(({ label, content }) => (
+            <div key={label} className="gap-4 border-b border-neutral-400 py-2 sm:flex">
+              <dt className="shrink-0 font-bold sm:w-1/3">{label}</dt>
+              <dd className="min-w-0 flex-1 wrap-anywhere whitespace-pre-line">
+                <Inlines content={content} />
+              </dd>
+            </div>
+          ))}
+        </dl>
       );
     case "option":
       return (
@@ -124,6 +148,13 @@ function Inlines({ content }: { content: Inline[] }) {
         <a key={index} href={part.href} className="text-[#1f4e9e] underline" target="_blank" rel="noreferrer">
           {part.text}
         </a>
+      );
+    }
+    if (part.variable) {
+      return (
+        <span key={index} className={`bg-variable ${part.bold ? "font-bold" : ""}`}>
+          {part.text}
+        </span>
       );
     }
     if (part.bold) return <strong key={index}>{part.text}</strong>;

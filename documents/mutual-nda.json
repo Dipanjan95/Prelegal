@@ -1,0 +1,117 @@
+{
+  "id": "mutual-nda",
+  "name": "Mutual Non-Disclosure Agreement",
+  "template": "Mutual-NDA.md",
+  "aliases": [
+    "mutual non-disclosure agreement",
+    "non-disclosure agreement",
+    "non disclosure agreement",
+    "nda",
+    "mnda",
+    "confidentiality agreement"
+  ],
+  "summary": "Lets two companies share confidential information with each other.",
+  "pageTitle": "Cover Page",
+  "intro": "",
+  "parties": [
+    {
+      "role": "Party 1",
+      "who": "One of the companies sharing information"
+    },
+    {
+      "role": "Party 2",
+      "who": "The other company sharing information"
+    }
+  ],
+  "addressLabel": "Notice address",
+  "groups": [
+    {
+      "title": "The agreement",
+      "fields": [
+        {
+          "id": "purpose",
+          "label": "Purpose",
+          "type": "long",
+          "need": "required",
+          "default": "Evaluating whether to enter into a business relationship with the other party.",
+          "hint": "How each party may use the other’s confidential information",
+          "terms": [
+            "Purpose"
+          ]
+        },
+        {
+          "id": "effectiveDate",
+          "label": "Effective date",
+          "type": "date",
+          "need": "required",
+          "default": "today",
+          "terms": [
+            "Effective Date"
+          ]
+        },
+        {
+          "id": "mndaTerm",
+          "label": "MNDA term",
+          "type": "term",
+          "need": "required",
+          "default": "fixed",
+          "hint": "How long the agreement lasts",
+          "years": "mndaTermYears",
+          "openEnded": {
+            "value": "untilTerminated",
+            "label": "Until either party ends it",
+            "words": "until terminated"
+          },
+          "terms": [
+            "MNDA Term"
+          ]
+        },
+        {
+          "id": "confidentialityTerm",
+          "label": "Term of confidentiality",
+          "type": "term",
+          "need": "required",
+          "default": "fixed",
+          "hint": "How long confidential information stays protected",
+          "years": "confidentialityYears",
+          "openEnded": {
+            "value": "perpetual",
+            "label": "Forever",
+            "words": "forever"
+          },
+          "terms": [
+            "Term of Confidentiality"
+          ]
+        },
+        {
+          "id": "governingLaw",
+          "label": "Governing law",
+          "type": "text",
+          "need": "required",
+          "hint": "US state whose laws apply, such as Delaware",
+          "terms": [
+            "Governing Law"
+          ]
+        },
+        {
+          "id": "jurisdiction",
+          "label": "Jurisdiction",
+          "type": "text",
+          "need": "required",
+          "hint": "Where disputes are heard: a city or county and state, such as New Castle, DE",
+          "terms": [
+            "Jurisdiction"
+          ]
+        },
+        {
+          "id": "modifications",
+          "label": "MNDA modifications",
+          "type": "wording",
+          "need": "optional",
+          "hint": "Any changes to the standard terms. Leave empty if there are none.",
+          "help": "These are any changes to the standard terms of the agreement."
+        }
+      ]
+    }
+  ]
+}
