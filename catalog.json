@@ -1,0 +1,62 @@
+[
+  {
+    "name": "Mutual Non-Disclosure Agreement",
+    "description": "Standard terms for two parties to share confidential information with each other for an agreed purpose, covering use and protection, exceptions, legally required disclosures, term, and return or destruction. Used with the Mutual Non-Disclosure Agreement Cover Page.",
+    "filename": "Mutual-NDA.md"
+  },
+  {
+    "name": "Mutual Non-Disclosure Agreement Cover Page",
+    "description": "Fill-in cover page for the Mutual Non-Disclosure Agreement, capturing the purpose, effective date, MNDA term, term of confidentiality, governing law and jurisdiction, any modifications, and the parties' signatures.",
+    "filename": "Mutual-NDA-coverpage.md"
+  },
+  {
+    "name": "Cloud Service Agreement",
+    "description": "Standard terms for selling and buying cloud software and SaaS products, covering access and use, support, customer content, privacy and security, payment, warranties, liability, indemnification and confidentiality.",
+    "filename": "CSA.md"
+  },
+  {
+    "name": "Service Level Agreement",
+    "description": "Uptime and support response time commitments for a cloud service, including how each is calculated and the service credits and termination rights available when targets are missed. Designed to be used with the Cloud Service Agreement.",
+    "filename": "sla.md"
+  },
+  {
+    "name": "Data Processing Agreement",
+    "description": "Terms for a provider that processes personal data on a customer's behalf, covering processor and subprocessor roles, international transfers from the EEA and UK, security incident response, audits, and deletion of personal data.",
+    "filename": "DPA.md"
+  },
+  {
+    "name": "Professional Services Agreement",
+    "description": "Standard terms for providing professional services under one or more statements of work (SOWs), covering deliverables and acceptance, change orders, intellectual property, payment, warranties, insurance, liability and indemnification.",
+    "filename": "psa.md"
+  },
+  {
+    "name": "Design Partner Agreement",
+    "description": "Terms for giving an early user access to a product that is still being developed in exchange for feedback, covering program participation, optional fees, confidentiality and intellectual property.",
+    "filename": "design-partner-agreement.md"
+  },
+  {
+    "name": "Partnership Agreement",
+    "description": "Standard terms for two companies working together on agreed obligations, covering payment between the parties, trademark licensing, dispute escalation, warranties, liability, indemnification and confidentiality.",
+    "filename": "Partnership-Agreement.md"
+  },
+  {
+    "name": "Software License Agreement",
+    "description": "Standard terms for licensing software that the customer installs and uses on systems it owns or controls, covering license scope and restrictions, updates, open source software, payment, warranties, liability and indemnification.",
+    "filename": "Software-License-Agreement.md"
+  },
+  {
+    "name": "Pilot Agreement",
+    "description": "Short-term terms that let a prospective customer evaluate a product before committing to a longer-term deal, covering access for evaluation purposes, usage restrictions, termination, liability and confidentiality.",
+    "filename": "Pilot-Agreement.md"
+  },
+  {
+    "name": "Business Associate Agreement",
+    "description": "Terms for a provider that handles protected health information (PHI) under HIPAA, covering permitted uses and disclosures, safeguards, subcontractors, breach notification, and what happens to PHI on termination.",
+    "filename": "BAA.md"
+  },
+  {
+    "name": "AI Addendum",
+    "description": "Addendum to an existing agreement for products that include AI services, covering use of inputs and outputs, limits on model training, ownership of outputs, personal data, and AI-specific disclaimers.",
+    "filename": "AI-Addendum.md"
+  }
+]

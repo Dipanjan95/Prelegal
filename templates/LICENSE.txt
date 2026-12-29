@@ -1,0 +1,80 @@
+LICENSE FOR THE "templates" DIRECTORY
+
+Everything in this directory is licensed under the Creative Commons
+Attribution 4.0 International License (CC BY 4.0).
+
+  License summary:    https://creativecommons.org/licenses/by/4.0/
+  Full license text:  https://creativecommons.org/licenses/by/4.0/legalcode
+
+The MIT License in the root of this repository does not apply to the files in
+this directory.
+
+
+ATTRIBUTION
+
+The agreement templates in this directory were created by Common Paper
+(https://commonpaper.com) and published at https://github.com/CommonPaper.
+Common Paper does not endorse, and is not affiliated with, this project.
+
+The templates are provided as-is and without warranties of any kind. See
+Section 5 of the license for the disclaimer of warranties and limitation of
+liability.
+
+
+CHANGES
+
+The text of the templates has not been changed. Line endings in
+design-partner-agreement.md were converted from CRLF to LF.
+
+If you modify a template and share it, CC BY 4.0 requires you to keep this
+attribution and to indicate that you made changes.
+
+
+SOURCES
+
+Retrieved on 2026-12-29 from the repositories below, at the commit shown.
+
+  AI-Addendum.md
+    https://github.com/CommonPaper/AI-Addendum
+    6d9b044df73a2477c177e5989fca7f8d27df9387
+
+  BAA.md
+    https://github.com/CommonPaper/BAA
+    5f1fd992df1d0c78bf69997e1881e4107fa75695
+
+  CSA.md
+    https://github.com/CommonPaper/CSA
+    3efceb01e3c8bfb7b302a5f34975aa2b084026a3
+
+  design-partner-agreement.md
+    https://github.com/CommonPaper/Design-Partner-Agreement
+    ea1129ec3599f33e90c32f0f03ee6d016d46ec55
+
+  DPA.md
+    https://github.com/CommonPaper/DPA
+    8cf2c3fb2455cd5e205f1c5dfc3e9f5bd7b057de
+
+  Mutual-NDA.md
+  Mutual-NDA-coverpage.md
+    https://github.com/CommonPaper/Mutual-NDA
+    0669ba422880cb20e6ff370a771c00137ffb08e0
+
+  Partnership-Agreement.md
+    https://github.com/CommonPaper/Partnership-Agreement
+    3640c2e4e259ed88e992fe80217376ef7b42c911
+
+  Pilot-Agreement.md
+    https://github.com/CommonPaper/Pilot-Agreement
+    5e7cdd4678cd9d6b3178872cce4a01d632f41f14
+
+  psa.md
+    https://github.com/CommonPaper/PSA
+    3fb650a72d229f6d6e6d64abebae5e83c6699535
+
+  sla.md
+    https://github.com/CommonPaper/SLA
+    5b0e6336f058a66c4976d70ecabf1f5fb9ef3af4
+
+  Software-License-Agreement.md
+    https://github.com/CommonPaper/Software-License-Agreement
+    8ea7de38148a8a0c235b7aaf31487028c2e519ca
