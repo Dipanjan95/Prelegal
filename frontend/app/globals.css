@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-ink: #14274a;
+  --color-muted: #51607c;
+  --color-line: #8391aa;
+  --color-desk: #e4eaf2;
+  --color-blueback: #7f9dc4;
+  --color-highlight: #ffe45c;
+  --color-alert: #a8231b;
+  --font-sans: var(--font-noto-sans);
+  --font-heading: var(--font-besley);
+}
+
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-blueback);
+    outline-offset: 2px;
+  }
+}

@@ -23,8 +23,14 @@ liability.
 
 CHANGES
 
-The text of the templates has not been changed. Line endings in
-design-partner-agreement.md were converted from CRLF to LF.
+The files are copies of the originals, with these changes:
+
+  Mutual-NDA-coverpage.md
+    References to version 1.0 of the Common Paper Mutual NDA Standard Terms
+    were changed to version 1.1, to match the version in Mutual-NDA.md.
+
+  design-partner-agreement.md
+    Line endings were converted from CRLF to LF.
 
 If you modify a template and share it, CC BY 4.0 requires you to keep this
 attribution and to indicate that you made changes.
