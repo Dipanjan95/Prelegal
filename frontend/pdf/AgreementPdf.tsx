@@ -7,6 +7,7 @@ import {
   View,
 } from "@react-pdf/renderer";
 import type { ComponentProps } from "react";
+import { DRAFT_NOTICE } from "@/lib/disclaimer";
 import type { AgreementDocument, Block, Inline } from "@/lib/document";
 import { PDF_FONT } from "./fonts";
 
@@ -72,6 +73,14 @@ const styles = StyleSheet.create({
     fontSize: 8,
     color: "#555",
   },
+  draftNotice: {
+    position: "absolute",
+    bottom: 16,
+    left: 60,
+    right: 60,
+    fontSize: 8,
+    fontWeight: "bold",
+  },
 });
 
 const HEADING_STYLES = {
@@ -100,6 +109,9 @@ export function AgreementPdf({ agreement }: { agreement: AgreementDocument }) {
               }
             />
           </View>
+          <Text fixed style={styles.draftNotice}>
+            {DRAFT_NOTICE}
+          </Text>
         </Page>
       ))}
     </Document>

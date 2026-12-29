@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { AgreementCreator } from "@/components/AgreementCreator";
+import { Suspense } from "react";
+import { Editor } from "@/components/Editor";
 import { choicesOf, loadDefinitions } from "@/lib/load-documents";
 
 export const metadata: Metadata = {
@@ -8,5 +9,10 @@ export const metadata: Metadata = {
 };
 
 export default async function CreatePage() {
-  return <AgreementCreator choices={choicesOf(await loadDefinitions())} />;
+  // The address has the document to open, which isn't known when the site is built.
+  return (
+    <Suspense>
+      <Editor choices={choicesOf(await loadDefinitions())} />
+    </Suspense>
+  );
 }

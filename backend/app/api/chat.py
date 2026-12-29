@@ -1,8 +1,10 @@
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 
 from app import agreement_chat, llm
+from app.accounts import current_user
 
-router = APIRouter()
+# Each message uses one of the account's requests, so the chat is only for users.
+router = APIRouter(dependencies=[Depends(current_user)])
 
 
 # FastAPI runs this in a thread, so waiting for the model doesn't hold up the app.

@@ -14,9 +14,11 @@ pytestmark = pytest.mark.skipif(not URL, reason="PRELEGAL_URL is not set")
     ("path", "content_type", "text"),
     [
         ("/", "text/html", "Sign in"),
-        ("/create/", "text/html", "Create an agreement"),
+        ("/sign-up/", "text/html", "Create your account"),
+        # The pages for users show nothing until the user is known.
+        ("/my-documents/", "text/html", "your account"),
         # The page data that the browser loads when moving between pages.
-        ("/create/index.txt", "text/plain", "AgreementCreator"),
+        ("/create/index.txt", "text/plain", "Editor"),
         ("/documents/pilot.json", "application/json", "Pilot Period"),
         ("/api/health", "application/json", "ok"),
     ],
@@ -28,9 +30,14 @@ def test_the_container_serves_the_app(path: str, content_type: str, text: str):
     assert text in response.text
 
 
+def test_the_container_has_accounts():
+    assert httpx2.get(f"{URL}/api/auth/session").json() is None
+    assert httpx2.get(f"{URL}/api/documents").status_code == 401
+
+
 def test_the_container_has_the_chat():
-    # An empty request is rejected before it reaches the AI model.
-    assert httpx2.post(f"{URL}/api/chat", json={}).status_code == 422
+    # It is only for users, so this doesn't reach the AI model.
+    assert httpx2.post(f"{URL}/api/chat", json={}).status_code == 401
 
 
 def test_the_container_serves_the_pdf_fonts():

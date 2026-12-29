@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { AgreementCreator } from "@/components/AgreementCreator";
 import { downloadPdf } from "@/pdf/download-pdf";
-import { choices, documentResponse } from "./fixtures";
+import { choices, documentResponse, saveResponse } from "./fixtures";
 
 vi.mock("@/pdf/download-pdf", () => ({ downloadPdf: vi.fn() }));
 
@@ -40,7 +40,7 @@ beforeEach(() => {
   fetchMock.mockReset();
   vi.mocked(downloadPdf).mockReset();
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) =>
-    documentResponse(url) ?? fetchMock(url, init),
+    documentResponse(url) ?? saveResponse(url, init) ?? fetchMock(url, init),
   );
   render(<AgreementCreator choices={choices} />);
 });
@@ -211,7 +211,7 @@ test("an edit made while waiting is kept", async () => {
 });
 
 test("the details view says what the AI is doing", async () => {
-  const notice = () => screen.getByRole("status").textContent;
+  const notice = () => screen.getAllByRole("status").at(-1)!.textContent;
   const give = holdAnswer();
   await say("Hello");
   await show("Edit details");
@@ -260,7 +260,7 @@ test.each([
 ])("the user is told about %s", async (_, respond) => {
   fetchMock.mockImplementationOnce(respond);
   await say("Hello");
-  expect(await screen.findByText(/Prelegal couldn’t reach the AI/)).toBeTruthy();
+  expect(await screen.findByText(/Prelegal can’t be reached/)).toBeTruthy();
   expect(input().value).toBe("Hello");
 });
 

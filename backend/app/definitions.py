@@ -76,6 +76,11 @@ class Definition(Strict):
             fields += self._party_fields(f"party{number}", party)
         return {field.id: field for field in fields}
 
+    def input_ids(self) -> set[str]:
+        """The ids of everything that the user can fill in, including years of a term."""
+        fields = self.fields()
+        return set(fields) | {field.years for field in fields.values() if field.years}
+
     def _party_fields(self, id: str, party: Party) -> list[AgreementField]:
         # frontend/lib/definitions.ts makes the same fields.
         def field(part: str, label: str, need: str, hint: str, type: str = "text"):

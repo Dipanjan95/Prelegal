@@ -12,6 +12,7 @@ from app import llm
 from app.agreement_chat import NONE_VALUE
 from app.config import DEFAULT_LLM_MODEL, Settings
 from app.main import create_app
+from tests.conftest import sign_up
 
 # The values that the frontend suggests for a Mutual NDA.
 DEFAULT_VALUES = {
@@ -25,12 +26,17 @@ DEFAULT_VALUES = {
 
 
 def request(
-    text: str = "Hello", values: dict | None = None, document: str = "mutual-nda", **state
+    text: str = "Hello",
+    values: dict | None = None,
+    document: str = "mutual-nda",
+    earlier: str = "",
+    **state,
 ) -> dict:
     """The body of a request in which the user has just said the text."""
     defaults = DEFAULT_VALUES if document == "mutual-nda" else {}
     return {
         "messages": [
+            *([{"role": "user", "content": earlier}] if earlier else []),
             {"role": "assistant", "content": "Who are the parties?"},
             {"role": "user", "content": text},
         ],
@@ -112,6 +118,7 @@ def test_the_model_is_called_as_configured(client: TestClient, model: FakeModel)
 def test_the_model_and_its_reasoning_can_be_changed(settings: Settings, model: FakeModel):
     settings = replace(settings, llm_model="openrouter/another/model", llm_reasoning="low")
     with TestClient(create_app(settings)) as client:
+        sign_up(client)
         client.post("/api/chat", json=request())
     assert model.calls[0]["model"] == "openrouter/another/model"
     assert model.calls[0]["extra_body"]["reasoning"] == {"effort": "low"}
@@ -271,8 +278,14 @@ def test_a_failure_is_explained_without_logging_the_conversation(
     assert "secret words" not in caplog.text
 
 
+def test_the_chat_is_only_for_users(anonymous: TestClient, model: FakeModel):
+    assert anonymous.post("/api/chat", json=request()).status_code == 401
+    assert model.calls == []
+
+
 def test_only_the_chat_needs_an_api_key(settings: Settings):
     with TestClient(create_app(replace(settings, openrouter_api_key=None))) as client:
+        sign_up(client)
         assert client.post("/api/chat", json=request()).status_code == 503
         assert client.get("/api/health").status_code == 200
 
@@ -352,17 +365,27 @@ class TestChoosingAnAgreement:
     ):
         client.post("/api/chat", json=request(document="pilot"))
         assert "earlier in the conversation" not in model.prompt
-        client.post("/api/chat", json=request(document="pilot", isNew=True))
+        client.post("/api/chat", json=request(document="pilot", earlier="Hi", isNew=True))
         assert "earlier in the conversation" in model.prompt
 
 
     def test_looking_back_does_not_undo_a_correction(self, client: TestClient, model: FakeModel):
         model.answers_with(party1Company="Acme", party2Company="Globex", product="Scanner")
         values = {"party1Company": "Acme, Inc.", "product": "Old scanner"}
-        body = request("The product is a scanner", values, document="pilot", isNew=True)
+        body = request("The product is a scanner", values, "pilot", "I am Acme", isNew=True)
         response = client.post("/api/chat", json=body).json()
         assert response["updates"] == {"party2Company": "Globex", "product": "Scanner"}
         assert response["rejected"] == ["party1Company"]
+
+
+    def test_a_reopened_agreement_can_be_corrected(self, client: TestClient, model: FakeModel):
+        # The chat starts again when a saved document is opened, so this message is
+        # about the document, although the model hasn't been told about it before.
+        model.answers_with(effectiveDate="2027-03-01")
+        body = request("Start on 1 March 2027", {"effectiveDate": "2027-01-04"}, "pilot", isNew=True)
+        response = client.post("/api/chat", json=body).json()
+        assert response["updates"] == {"effectiveDate": "2027-03-01"}
+        assert "earlier in the conversation" not in model.prompt
 
 
 class TestSayingNone:
