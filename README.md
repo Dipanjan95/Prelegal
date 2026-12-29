@@ -3,7 +3,13 @@ A platform for drafting common legal agreements
 
 ## Project status
 
-🚧 This project is in progress and is expected to be completed within 1 week (by 5 January 2027).
+✅ Version 1 is complete: all the planned features are built.
+
+It is a prototype, and not ready for real contracts yet:
+
+- Accounts and documents are erased each time it restarts, and it runs only on your own computer.
+- The default AI model is free, and may be trained on what users type.
+- A lawyer has not reviewed the explanations and cover pages that Prelegal writes.
 
 Prelegal creates 11 kinds of agreement, from a Mutual NDA to a Data Processing Agreement. Users sign up, and their documents are saved as they work.
 
