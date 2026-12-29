@@ -1,0 +1,304 @@
+{
+  "id": "software-license",
+  "name": "Software License Agreement",
+  "template": "Software-License-Agreement.md",
+  "aliases": [
+    "software license agreement",
+    "software licence agreement",
+    "software license",
+    "software licence",
+    "license agreement",
+    "licence agreement",
+    "on-premise agreement"
+  ],
+  "summary": "Licenses software that the customer installs on its own systems.",
+  "pageTitle": "Cover Page",
+  "intro": "This Cover Page includes the Order Form and the Key Terms. It incorporates the Common Paper Software License Standard Terms Version 1.1, which are posted at https://commonpaper.com/standards/software-license-agreement/1.1 and follow this page.",
+  "parties": [
+    {
+      "role": "Provider",
+      "who": "The company that licenses the software"
+    },
+    {
+      "role": "Customer",
+      "who": "The company that installs and uses it"
+    }
+  ],
+  "addressLabel": "Notice Address",
+  "groups": [
+    {
+      "title": "Order Form",
+      "fields": [
+        {
+          "id": "software",
+          "label": "Software",
+          "type": "long",
+          "need": "required",
+          "hint": "The software that the customer will install"
+        },
+        {
+          "id": "permittedUses",
+          "label": "Permitted Uses",
+          "type": "long",
+          "need": "required",
+          "hint": "What the customer may use it for, such as its own internal business",
+          "terms": [
+            "Permitted Uses"
+          ]
+        },
+        {
+          "id": "licenseLimits",
+          "label": "License Limits",
+          "type": "text",
+          "need": "decide",
+          "hint": "Such as the number of users, copies or servers",
+          "ifNone": "There are no limits such as a number of users, copies or servers.",
+          "keywords": [
+            "license limit",
+            "user",
+            "cop",
+            "server"
+          ],
+          "terms": [
+            "License Limits"
+          ]
+        },
+        {
+          "id": "orderDate",
+          "label": "Order Date",
+          "type": "date",
+          "need": "required",
+          "default": "today",
+          "hint": "When the subscription starts",
+          "terms": [
+            "Order Date"
+          ]
+        },
+        {
+          "id": "subscriptionPeriod",
+          "label": "Subscription Period",
+          "type": "text",
+          "need": "required",
+          "hint": "How long each subscription lasts before it renews, such as 12 months",
+          "terms": [
+            "Subscription Period",
+            "Subscription Periods"
+          ]
+        },
+        {
+          "id": "nonRenewalNoticeDate",
+          "label": "Non-Renewal Notice Date",
+          "type": "text",
+          "need": "required",
+          "hint": "The last day to say that you don’t want to renew, such as 30 days before the Subscription Period ends. Otherwise the agreement renews automatically.",
+          "terms": [
+            "Non-Renewal Notice Date"
+          ]
+        },
+        {
+          "id": "fees",
+          "label": "Fees",
+          "type": "long",
+          "need": "required",
+          "hint": "The price and what it covers, such as $20,000 a year"
+        },
+        {
+          "id": "paymentProcess",
+          "label": "Payment Process",
+          "type": "text",
+          "need": "required",
+          "hint": "When and how to pay, such as invoiced yearly and due in 30 days",
+          "terms": [
+            "Payment Process"
+          ]
+        },
+        {
+          "id": "currency",
+          "label": "Currency",
+          "type": "text",
+          "need": "optional",
+          "hint": "Only if it isn’t U.S. dollars"
+        },
+        {
+          "id": "supportServices",
+          "label": "Services",
+          "type": "long",
+          "need": "optional",
+          "hint": "Support or maintenance that comes with the software"
+        },
+        {
+          "id": "warrantyPeriod",
+          "label": "Warranty Period",
+          "type": "text",
+          "need": "decide",
+          "hint": "How long the provider promises that the software works as documented, such as 90 days",
+          "ifNone": "The Provider doesn’t promise under Section 5.2 that the software works as documented.",
+          "keywords": [
+            "warrant"
+          ],
+          "terms": [
+            "Warranty Period"
+          ]
+        },
+        {
+          "id": "deletionProcedure",
+          "label": "Deletion Procedure",
+          "type": "long",
+          "need": "decide",
+          "hint": "How the customer removes the software at the end",
+          "ifNone": "The agreement may not require the Customer to remove the software when it ends, although the Customer can no longer use it. See Section 4.5(a).",
+          "keywords": [
+            "delet",
+            "remov",
+            "uninstall"
+          ],
+          "terms": [
+            "Deletion Procedure"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Key Terms",
+      "fields": [
+        {
+          "id": "effectiveDate",
+          "label": "Effective Date",
+          "type": "date",
+          "need": "required",
+          "default": "today",
+          "hint": "When the agreement starts",
+          "terms": [
+            "Effective Date"
+          ]
+        },
+        {
+          "id": "governingLaw",
+          "label": "Governing Law",
+          "type": "text",
+          "need": "required",
+          "hint": "The state or country whose laws apply, such as the State of Delaware",
+          "terms": [
+            "Governing Law"
+          ]
+        },
+        {
+          "id": "chosenCourts",
+          "label": "Chosen Courts",
+          "type": "text",
+          "need": "required",
+          "hint": "Where disputes are heard, such as the state and federal courts in New Castle County, Delaware",
+          "terms": [
+            "Chosen Courts"
+          ]
+        },
+        {
+          "id": "generalCapAmount",
+          "label": "General Cap Amount",
+          "type": "text",
+          "need": "decide",
+          "hint": "The most that either party can owe: an amount, or a formula such as the fees paid in the last 12 months",
+          "ifNone": "There is no limit in Section 7.1(a) on what either party can owe.",
+          "nonePrints": "No limit",
+          "keywords": [
+            "cap",
+            "liab",
+            "owe"
+          ],
+          "terms": [
+            "General Cap Amount"
+          ]
+        },
+        {
+          "id": "increasedClaims",
+          "label": "Increased Claims",
+          "type": "wording",
+          "need": "optional",
+          "hint": "Claims with a higher limit than the General Cap Amount",
+          "help": "These claims have their own limit, the Increased Cap Amount. The agreement normally rules out lost profits and other indirect losses, but not for these claims, so a party can owe those too. Examples: breach of confidentiality, or breach of data protection duties.",
+          "terms": [
+            "Increased Claims"
+          ]
+        },
+        {
+          "id": "increasedCapAmount",
+          "label": "Increased Cap Amount",
+          "type": "text",
+          "need": "required",
+          "hint": "The higher limit: an amount, or a formula such as three times the yearly fees",
+          "terms": [
+            "Increased Cap Amount"
+          ],
+          "when": {
+            "field": "increasedClaims"
+          }
+        },
+        {
+          "id": "unlimitedClaims",
+          "label": "Unlimited Claims",
+          "type": "wording",
+          "need": "optional",
+          "hint": "Claims that the liability limits don’t cover",
+          "help": "The limits on liability don’t apply to these claims. Lost profits and other indirect losses are still ruled out, unless the claim is also an Increased Claim or the agreement makes another exception. Examples: fraud, or the duty to defend the other party.",
+          "terms": [
+            "Unlimited Claims"
+          ]
+        },
+        {
+          "id": "providerCoveredClaims",
+          "label": "Provider Covered Claims",
+          "type": "wording",
+          "need": "decide",
+          "hint": "Claims by outsiders that the Provider must defend and pay for",
+          "help": "If someone outside the agreement makes one of these claims against the Customer, the Provider must defend the Customer and pay the costs. Example: a claim that the software infringes someone’s intellectual property.",
+          "ifNone": "The Provider has no duty under Section 8.1 to defend the Customer or pay for claims by outsiders.",
+          "keywords": [
+            "claim",
+            "indemni",
+            "defend"
+          ],
+          "terms": [
+            "Provider Covered Claims",
+            "Provider Covered Claim"
+          ]
+        },
+        {
+          "id": "customerCoveredClaims",
+          "label": "Customer Covered Claims",
+          "type": "wording",
+          "need": "decide",
+          "hint": "Claims by outsiders that the Customer must defend and pay for",
+          "help": "If someone outside the agreement makes one of these claims against the Provider, the Customer must defend the Provider and pay the costs. Example: a claim caused by the Customer misusing the software.",
+          "ifNone": "The Customer has no duty under Section 8.2 to defend the Provider or pay for claims by outsiders.",
+          "keywords": [
+            "claim",
+            "indemni",
+            "defend"
+          ],
+          "terms": [
+            "Customer Covered Claims",
+            "Customer Covered Claim"
+          ]
+        },
+        {
+          "id": "additionalWarranties",
+          "label": "Additional Warranties",
+          "type": "wording",
+          "need": "optional",
+          "hint": "Extra promises that either party makes",
+          "help": "The standard terms already contain basic promises, such as having the authority to sign. These are any others. Example: the Provider will keep its security certification.",
+          "terms": [
+            "Additional Warranties"
+          ]
+        },
+        {
+          "id": "attachedDocuments",
+          "label": "Attached documents",
+          "type": "long",
+          "need": "optional",
+          "hint": "Policies or other documents that are part of this agreement"
+        }
+      ]
+    }
+  ]
+}

@@ -1,21 +1,24 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import type { Block } from "@/lib/document";
-import { loadNdaTemplate } from "@/lib/load-nda-template";
-import { buildNda, ndaFileName, parseNdaTemplate } from "@/lib/nda-document";
-import { findTextErrors, INITIAL_VALUES, validate, type NdaValues } from "@/lib/nda-values";
-import { COMPLETE_VALUES, contentsOf, plainText } from "./fixtures";
+import { buildAgreement, fileName } from "@/lib/agreement";
+import type { Values } from "@/lib/definitions";
+import { parseNda } from "@/lib/nda-template";
+import * as values from "@/lib/values";
+import { COMPLETE_VALUES, contentsOf, nda, plainText } from "./fixtures";
 
 const readTemplate = (file: string) =>
   readFileSync(`../templates/${file}`, "utf8").replaceAll("\r\n", "\n");
 const coverPageSource = readTemplate("Mutual-NDA-coverpage.md");
 const termsSource = readTemplate("Mutual-NDA.md");
-const template = await loadNdaTemplate();
+const INITIAL_VALUES = values.initialValues(nda.definition, "");
+const validate = (changed: Values) => values.validate(nda.definition, changed);
+const findTextErrors = (changed: Values) => values.findTextErrors(nda.definition, changed);
 
 const textOf = (blocks: Block[]) => blocks.flatMap(contentsOf).map(plainText).join("\n");
 
-function build(changes: Partial<NdaValues> = {}) {
-  const [coverPage, terms] = buildNda(template, { ...COMPLETE_VALUES, ...changes }).sections;
+function build(changes: Values = {}) {
+  const [coverPage, terms] = buildAgreement(nda, { ...COMPLETE_VALUES, ...changes }).sections;
   const parts = [...coverPage.blocks, ...terms.blocks].flatMap(contentsOf).flat();
   return {
     coverPage: coverPage.blocks,
@@ -34,12 +37,12 @@ describe("standard terms", () => {
       .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
       .replace(/\n+/g, "\n");
     expect(textOf(build().terms)).toBe(original);
-    expect(build(INITIAL_VALUES).terms).toEqual(template.terms);
+    expect(build(INITIAL_VALUES).terms).toEqual(nda.terms);
   });
 
   test("have all 11 numbered clauses", () => {
-    const numbers = template.terms.flatMap((b) => (b.kind === "clause" ? [b.number] : []));
-    expect(numbers).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    const numbers = nda.terms.flatMap((b) => (b.kind === "clause" ? [b.label] : []));
+    expect(numbers.join(" ")).toBe("1. 2. 3. 4. 5. 6. 7. 8. 9. 10. 11.");
   });
 
   test("are the version that the cover page refers to", () => {
@@ -113,18 +116,18 @@ describe("template changes", () => {
     ["a new fill-in", `${coverPageSource}\n\nFee: [Amount]`],
     ["markdown that is not supported", `${coverPageSource}\n\n> A quote`],
   ])("reject %s", (_, source) => {
-    expect(() => parseNdaTemplate(source, termsSource)).toThrow();
+    expect(() => parseNda(source, termsSource)).toThrow();
   });
 
   test("reject a fill-in added to the standard terms", () => {
     const terms = `${termsSource}\n\n12. **Fee**. The fee is [amount].`;
-    expect(() => parseNdaTemplate(coverPageSource, terms)).toThrow("[amount]");
+    expect(() => parseNda(coverPageSource, terms)).toThrow("[amount]");
   });
 
   test("allow either kind of line ending", () => {
     const crlf = (source: string) => source.replaceAll("\n", "\r\n");
-    expect(parseNdaTemplate(crlf(coverPageSource), crlf(termsSource))).toEqual(
-      parseNdaTemplate(coverPageSource, termsSource),
+    expect(parseNda(crlf(coverPageSource), crlf(termsSource))).toEqual(
+      parseNda(coverPageSource, termsSource),
     );
   });
 });
@@ -190,7 +193,7 @@ describe("validation", () => {
 });
 
 test("the file is named after both companies", () => {
-  expect(ndaFileName(COMPLETE_VALUES)).toBe("Mutual-NDA-Acme-Inc-Globex-GmbH.pdf");
-  expect(ndaFileName({ ...COMPLETE_VALUES, party1Company: "../a:b*c", party2Company: "Łódź & Co" }))
+  expect(fileName(nda.definition, COMPLETE_VALUES)).toBe("Mutual-NDA-Acme-Inc-Globex-GmbH.pdf");
+  expect(fileName(nda.definition, { ...COMPLETE_VALUES, party1Company: "../a:b*c", party2Company: "Łódź & Co" }))
     .toBe("Mutual-NDA-a-b-c-Łódź-Co.pdf");
 });

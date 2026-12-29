@@ -1,0 +1,147 @@
+{
+  "id": "service-level",
+  "name": "Service Level Agreement",
+  "template": "sla.md",
+  "aliases": [
+    "service level agreement",
+    "sla",
+    "uptime agreement"
+  ],
+  "summary": "Adds uptime and support response promises to a cloud service agreement.",
+  "pageTitle": "Cover Page",
+  "intro": "This Cover Page adds the terms below to the Order Form named here. It incorporates the Common Paper Service Level Agreement Standard Terms Version 2.0, which are posted at https://commonpaper.com/standards/service-level-agreement/2.0/ and follow this page.",
+  "parties": [
+    {
+      "role": "Provider",
+      "who": "The company that sells the cloud service"
+    },
+    {
+      "role": "Customer",
+      "who": "The company that buys and uses it"
+    }
+  ],
+  "addressLabel": null,
+  "groups": [
+    {
+      "title": "Agreement",
+      "fields": [
+        {
+          "id": "mainAgreement",
+          "label": "Order Form",
+          "type": "text",
+          "need": "required",
+          "hint": "The order form, and the agreement it belongs to, that this SLA adds to. Include the date."
+        },
+        {
+          "id": "cloudService",
+          "label": "Cloud Service",
+          "type": "long",
+          "need": "required",
+          "hint": "The service that the promises cover"
+        },
+        {
+          "id": "subscriptionPeriod",
+          "label": "Subscription Period",
+          "type": "text",
+          "need": "required",
+          "hint": "The subscription period in the Order Form, such as 12 months",
+          "terms": [
+            "Subscription Period"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Service levels",
+      "fields": [
+        {
+          "id": "targetUptime",
+          "label": "Target Uptime",
+          "type": "text",
+          "need": "decide",
+          "hint": "How much of each month the provider will make reasonable efforts to keep the service available, such as 99.9%",
+          "ifNone": "The Provider makes no promise about how much of the time the service is available.",
+          "keywords": [
+            "uptime",
+            "availab"
+          ],
+          "terms": [
+            "Target Uptime"
+          ]
+        },
+        {
+          "id": "uptimeCredit",
+          "label": "Uptime Credit",
+          "type": "text",
+          "need": "required",
+          "hint": "What the customer gets if the target is missed, such as 5% of the monthly fee",
+          "terms": [
+            "Uptime Credit"
+          ],
+          "when": {
+            "field": "targetUptime"
+          }
+        },
+        {
+          "id": "scheduledDowntime",
+          "label": "Scheduled Downtime",
+          "type": "text",
+          "need": "decide",
+          "hint": "Planned maintenance that doesn’t count against the target, such as Sundays from 1 to 3 a.m. UTC",
+          "ifNone": "Planned maintenance counts as downtime.",
+          "keywords": [
+            "downtime",
+            "maintenance"
+          ],
+          "terms": [
+            "Scheduled Downtime"
+          ],
+          "when": {
+            "field": "targetUptime"
+          }
+        },
+        {
+          "id": "targetResponseTime",
+          "label": "Target Response Time",
+          "type": "text",
+          "need": "decide",
+          "hint": "How soon the provider will make reasonable efforts to answer support requests, such as 8 business hours",
+          "ifNone": "The Provider makes no promise about how soon it answers support requests.",
+          "keywords": [
+            "respon",
+            "support"
+          ],
+          "terms": [
+            "Target Response Time"
+          ]
+        },
+        {
+          "id": "supportChannel",
+          "label": "Support Channel",
+          "type": "text",
+          "need": "required",
+          "hint": "Where the customer sends support requests, such as an email address",
+          "terms": [
+            "Support Channel"
+          ],
+          "when": {
+            "field": "targetResponseTime"
+          }
+        },
+        {
+          "id": "responseTimeCredit",
+          "label": "Response Time Credit",
+          "type": "text",
+          "need": "required",
+          "hint": "What the customer gets if an answer is late, such as 2% of the monthly fee",
+          "terms": [
+            "Response Time Credit"
+          ],
+          "when": {
+            "field": "targetResponseTime"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -18,9 +18,9 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test("signing in with blank fields opens the NDA creator", async () => {
+test("signing in with blank fields opens the page for creating agreements", async () => {
   await signIn();
-  expect(push).toHaveBeenCalledExactlyOnceWith("/nda/");
+  expect(push).toHaveBeenCalledExactlyOnceWith("/create/");
 });
 
 test("any details are accepted, and are neither sent nor saved", async () => {
@@ -29,7 +29,7 @@ test("any details are accepted, and are neither sent nor saved", async () => {
   await userEvent.type(screen.getByLabelText("Email"), "not an email");
   await userEvent.type(screen.getByLabelText("Password"), "secret");
   await signIn();
-  expect(push).toHaveBeenCalledExactlyOnceWith("/nda/");
+  expect(push).toHaveBeenCalledExactlyOnceWith("/create/");
   expect(fetch).not.toHaveBeenCalled();
   expect(localStorage.length + sessionStorage.length).toBe(0);
 });

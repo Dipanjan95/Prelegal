@@ -36,8 +36,8 @@ def test_restarting_the_app_empties_the_database(settings: Settings):
     ("path", "status", "text"),
     [
         ("/", 200, "Login page"),
-        ("/nda/", 200, "NDA page"),
-        ("/nda", 200, "NDA page"),
+        ("/create/", 200, "Create page"),
+        ("/create", 200, "Create page"),
         ("/missing/", 404, "Not found page"),
     ],
 )

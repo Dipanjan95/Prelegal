@@ -1,19 +1,22 @@
 from fastapi import APIRouter, HTTPException, Request
 
-from app import llm, nda_chat
+from app import agreement_chat, llm
 
 router = APIRouter()
 
 
 # FastAPI runs this in a thread, so waiting for the model doesn't hold up the app.
 @router.post("/chat")
-def chat(body: nda_chat.ChatRequest, request: Request) -> nda_chat.ChatReply:
-    """Replies to the user, with any values for the NDA found in their message."""
+def chat(body: agreement_chat.ChatRequest, request: Request) -> agreement_chat.ChatReply:
+    """Replies to the user, with any details of the agreement found in their messages."""
+    state = request.app.state
+    if body.agreement and body.agreement.document not in state.definitions:
+        raise HTTPException(422, "There is no such agreement")
     try:
-        return nda_chat.answer(request.app.state.settings, body)
+        return agreement_chat.answer(state.settings, state.definitions, body)
     except llm.LlmNotConfigured as error:
         raise HTTPException(
-            503, "The AI chat isn’t set up. You can still fill in the NDA in Edit details."
+            503, "The AI chat isn’t set up. You can still choose an agreement and use Edit details."
         ) from error
     except llm.LlmRateLimited as error:
         raise HTTPException(

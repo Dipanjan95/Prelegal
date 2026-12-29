@@ -2,34 +2,46 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { NdaCreator } from "@/components/NdaCreator";
-import { loadNdaTemplate } from "@/lib/load-nda-template";
+import { AgreementCreator } from "@/components/AgreementCreator";
 import { downloadPdf } from "@/pdf/download-pdf";
+import { choices, documentResponse } from "./fixtures";
 
 vi.mock("@/pdf/download-pdf", () => ({ downloadPdf: vi.fn() }));
 
-const template = await loadNdaTemplate();
 const preview = () => within(screen.getByRole("region", { name: "Agreement preview" }));
-const field = (name: string, party?: string) =>
-  (party ? within(screen.getByRole("group", { name: party })) : screen).getByLabelText(name);
+const field = (name: string) => screen.getByLabelText(name);
+const press = (name: string | RegExp) => userEvent.click(screen.getByRole("button", { name }));
+
+async function open(agreement: string) {
+  await press(new RegExp(`^${agreement}`));
+  await screen.findByRole("region", { name: "Agreement preview" });
+  await press("Edit details");
+}
 const download = () => userEvent.click(screen.getByRole("button", { name: "Download PDF" }));
 
 async function fillInEverything() {
   await userEvent.type(field("Governing law"), "Delaware");
   await userEvent.type(field("Jurisdiction"), "New Castle, DE");
   for (const [party, company] of [["Party 1", "Acme"], ["Party 2", "Globex"]]) {
-    await userEvent.type(field("Company", party), company);
-    await userEvent.type(field("Name of person signing", party), `${company} Signer`);
-    await userEvent.type(field("Notice address", party), `legal@${company}.example`);
+    await userEvent.type(field(`${party} company`), company);
+    await userEvent.type(field(`${party} name`), `${company} Signer`);
+    await userEvent.type(field(`${party} notice address`), `legal@${company}.example`);
   }
 }
 
+const fetchMock = vi.fn(async (url: string) => documentResponse(url)!);
+
 beforeEach(async () => {
   vi.mocked(downloadPdf).mockReset();
-  render(<NdaCreator template={template} />);
-  await userEvent.click(screen.getByRole("button", { name: "Edit details" }));
+  fetchMock.mockClear();
+  vi.stubGlobal("fetch", fetchMock);
+  render(<AgreementCreator choices={choices} />);
+  await open("Mutual Non-Disclosure Agreement");
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 test("the preview updates as the user types", async () => {
   expect(preview().getByText("[Governing law]")).toBeTruthy();
@@ -89,7 +101,7 @@ test("long pasted text is kept whole and reported", async () => {
 
 test("unsupported characters are flagged while typing and block the download", async () => {
   await fillInEverything();
-  await userEvent.type(field("Company", "Party 1"), " 山田");
+  await userEvent.type(field("Party 1 company"), " 山田");
   expect(screen.getByText("Party 1 company has characters the PDF can’t show: 山 田")).toBeTruthy();
   await download();
   expect(downloadPdf).not.toHaveBeenCalled();
@@ -104,4 +116,69 @@ test("a failed download says so and can be retried", async () => {
   await download();
   expect(downloadPdf).toHaveBeenCalledTimes(2);
   expect(screen.queryByText(/The PDF couldn’t be created/)).toBeNull();
+});
+
+test("each agreement keeps its details while the user looks at another", async () => {
+  await userEvent.type(field("Governing law"), "Delaware");
+  await press("Change agreement");
+  expect(screen.getByRole("button", { name: /^Mutual Non-Disclosure Agreement.*\(started\)/ })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Download PDF" })).toBeNull();
+
+  await open("Pilot Agreement");
+  expect(field("Governing Law")).toHaveProperty("value", "");
+  await press("Change agreement");
+  await open("Mutual Non-Disclosure Agreement");
+  expect(field("Governing law")).toHaveProperty("value", "Delaware");
+  // The files are only loaded once.
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+});
+
+test("saying none explains what it means and settles the detail", async () => {
+  await press("Change agreement");
+  await open("Pilot Agreement");
+  expect(preview().getByText("[General Cap Amount]")).toBeTruthy();
+  const none = screen.getByRole("checkbox", {
+    name: /General Cap Amount:\s*None\.\s*There is no limit in Section 5\.1/,
+  });
+
+  await userEvent.click(none);
+  expect(preview().queryByText("[General Cap Amount]")).toBeNull();
+  expect(field("General Cap Amount")).toHaveProperty("disabled", true);
+  await userEvent.click(none);
+  expect(preview().getByText("[General Cap Amount]")).toBeTruthy();
+});
+
+test("an answer can start with the word none", async () => {
+  await press("Change agreement");
+  await open("Business Associate Agreement");
+  const answer = "none of the data may leave the US";
+  await userEvent.type(field("Limitations"), answer);
+  expect(field("Limitations")).toHaveProperty("value", answer);
+  expect(preview().getByText(answer)).toBeTruthy();
+});
+
+test("the heading takes focus when the button that was pressed disappears", async () => {
+  await press("Change agreement");
+  expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1 }));
+  await press(/^AI Addendum/);
+  expect(document.activeElement?.textContent).toBe("AI Addendum");
+});
+
+test("follow-up details only appear when they apply", async () => {
+  await press("Change agreement");
+  await open("Service Level Agreement");
+  expect(screen.queryByLabelText("Uptime Credit")).toBeNull();
+  await userEvent.type(field("Target Uptime"), "99.9%");
+  expect(field("Uptime Credit")).toBeTruthy();
+  expect(preview().getByText("[Uptime Credit]")).toBeTruthy();
+});
+
+test("an agreement that can't be loaded can be tried again", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  await press("Change agreement");
+  fetchMock.mockResolvedValueOnce(new Response("", { status: 500 }));
+  await press(/^AI Addendum/);
+  expect(await screen.findByText(/The agreement couldn’t be loaded/)).toBeTruthy();
+  await press("Try again");
+  expect(await screen.findByRole("region", { name: "Agreement preview" })).toBeTruthy();
 });

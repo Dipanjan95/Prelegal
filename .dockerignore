@@ -1,6 +1,7 @@
 # Only what the image needs. Everything else, including .env, stays out.
 *
 !backend
+!documents
 !frontend
 !templates
 **/.env*

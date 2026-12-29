@@ -35,8 +35,8 @@ function parseChunk(chunk: string): TemplateBlock[] {
 
   const clause = chunk.match(/^(\d+)\. (.+)$/);
   if (clause) {
-    const number = Number(clause[1]);
-    return [{ kind: "clause", number, content: parseInline(clause[2]) }];
+    const label = `${clause[1]}.`;
+    return [{ kind: "clause", label, depth: 0, content: parseInline(clause[2]) }];
   }
 
   return [{ kind: "paragraph", content: parseInline(chunk) }];

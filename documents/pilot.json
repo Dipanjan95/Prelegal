@@ -1,0 +1,127 @@
+{
+  "id": "pilot",
+  "name": "Pilot Agreement",
+  "template": "Pilot-Agreement.md",
+  "aliases": [
+    "pilot agreement",
+    "pilot",
+    "trial agreement",
+    "proof of concept",
+    "poc agreement",
+    "evaluation agreement"
+  ],
+  "summary": "Lets a possible customer try a product for a short time before buying.",
+  "pageTitle": "Order Form",
+  "intro": "This Order Form incorporates the Common Paper Pilot Agreement Standard Terms Version 1.1, which are posted at https://commonpaper.com/standards/pilot-agreement/1.1 and follow this page.",
+  "parties": [
+    {
+      "role": "Provider",
+      "who": "The company whose product is tried"
+    },
+    {
+      "role": "Customer",
+      "who": "The company that tries it"
+    }
+  ],
+  "addressLabel": "Notice Address",
+  "groups": [
+    {
+      "title": "The pilot",
+      "fields": [
+        {
+          "id": "product",
+          "label": "Product",
+          "type": "long",
+          "need": "required",
+          "hint": "What the customer will try"
+        },
+        {
+          "id": "effectiveDate",
+          "label": "Effective Date",
+          "type": "date",
+          "need": "required",
+          "default": "today",
+          "hint": "When the agreement starts",
+          "terms": [
+            "Effective Date"
+          ]
+        },
+        {
+          "id": "pilotPeriod",
+          "label": "Pilot Period",
+          "type": "text",
+          "need": "required",
+          "hint": "How long the pilot lasts, such as 60 days",
+          "terms": [
+            "Pilot Period"
+          ]
+        },
+        {
+          "id": "fees",
+          "label": "Fees",
+          "type": "text",
+          "need": "decide",
+          "hint": "What the customer pays, and when",
+          "ifNone": "The pilot is free.",
+          "keywords": [
+            "fee",
+            "free",
+            "pay",
+            "charge",
+            "cost",
+            "price"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Legal terms",
+      "fields": [
+        {
+          "id": "governingLaw",
+          "label": "Governing Law",
+          "type": "text",
+          "need": "required",
+          "hint": "The state or country whose laws apply, such as the State of Delaware",
+          "terms": [
+            "Governing Law"
+          ]
+        },
+        {
+          "id": "chosenCourts",
+          "label": "Chosen Courts",
+          "type": "text",
+          "need": "required",
+          "hint": "Where disputes are heard, such as the state and federal courts in New Castle County, Delaware",
+          "terms": [
+            "Chosen Courts"
+          ]
+        },
+        {
+          "id": "generalCapAmount",
+          "label": "General Cap Amount",
+          "type": "text",
+          "need": "decide",
+          "hint": "The most that either party can owe: an amount, or a formula such as the fees paid in the last 12 months",
+          "ifNone": "There is no limit in Section 5.1 on what either party can owe.",
+          "nonePrints": "No limit",
+          "keywords": [
+            "cap",
+            "liab",
+            "owe"
+          ],
+          "terms": [
+            "General Cap Amount"
+          ]
+        },
+        {
+          "id": "attachedDocuments",
+          "label": "Attached documents",
+          "type": "long",
+          "need": "optional",
+          "hint": "Policies or other documents that are part of this agreement"
+        }
+      ]
+    }
+  ]
+}

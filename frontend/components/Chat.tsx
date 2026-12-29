@@ -1,13 +1,17 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { ChatError, type ChatMessage } from "@/lib/nda-chat";
+import { ChatError, type ChatMessage } from "@/lib/chat";
 import { INPUT_STYLE, LABEL_STYLE, SUBMIT_BUTTON_STYLE } from "./styles";
 
 export type ChatAnswer = {
   reply: string;
-  /** What was recorded, such as "Governing law: Delaware". */
-  recorded: string[];
+  /** The name of the agreement, if the AI opened another one. */
+  openedDocument?: string;
+  /** The name of the agreement, if it isn't the one that is open now. */
+  recordedIn?: string;
+  /** What was recorded, such as "Governing Law: Delaware", if an agreement is open. */
+  recorded?: string[];
   /** The names of the fields that could not be recorded. */
-  notRecorded: string[];
+  notRecorded?: string[];
 };
 
 type Entry = ChatMessage & Partial<ChatAnswer>;
@@ -15,10 +19,10 @@ type Entry = ChatMessage & Partial<ChatAnswer>;
 const GREETING: Entry = {
   role: "assistant",
   content:
-    "Hi, I can help you create a Mutual NDA. Which two companies is it between, and why are they sharing information?",
+    "Hi, I can help you create a legal agreement. What do you need it for? If you already know which agreement you want, tell me its name and the companies involved.",
 };
 
-export function NdaChat({
+export function Chat({
   hidden,
   onAsk,
 }: {
@@ -92,8 +96,8 @@ export function NdaChat({
           className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-6 sm:px-8"
         >
           <p className="text-sm text-muted">
-            Your messages and the details of this NDA go to an outside AI service,
-            which may train on them. Don’t include anything confidential.
+            Your messages and the details of the agreement go to an outside AI
+            service, which may train on them. Don’t include anything confidential.
           </p>
           {entries.map((entry, index) => (
             <ChatEntry key={index} entry={entry} />
@@ -139,9 +143,14 @@ function ChatEntry({ entry }: { entry: Entry }) {
       <p className="wrap-anywhere whitespace-pre-line">{entry.content}</p>
       {entry.recorded && (
         <div className="mt-3 border-l-4 border-accent pl-3 text-sm">
+          {entry.openedDocument && (
+            <p className="mb-1 font-semibold">Opened the {entry.openedDocument}</p>
+          )}
           {entry.recorded.length > 0 ? (
             <>
-              <p className="font-semibold">Recorded</p>
+              <p className="font-semibold">
+                Recorded{entry.recordedIn && ` in the ${entry.recordedIn}`}
+              </p>
               <ul className="wrap-anywhere whitespace-pre-line">
                 {entry.recorded.map((line) => (
                   <li key={line}>{line}</li>

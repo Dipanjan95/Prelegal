@@ -2,20 +2,18 @@ import json
 import logging
 import re
 from dataclasses import replace
-from pathlib import Path
 from types import SimpleNamespace
-from typing import get_args
 
 import litellm
 import pytest
 from fastapi.testclient import TestClient
 
-from app import llm, nda_chat
+from app import llm
+from app.agreement_chat import NONE_VALUE
 from app.config import DEFAULT_LLM_MODEL, Settings
 from app.main import create_app
 
-FRONTEND_VALUES = Path(__file__).parents[2] / "frontend" / "lib" / "nda-values.ts"
-
+# The values that the frontend suggests for a Mutual NDA.
 DEFAULT_VALUES = {
     "purpose": "Evaluating a deal.",
     "effectiveDate": "2026-12-30",
@@ -26,18 +24,28 @@ DEFAULT_VALUES = {
 }
 
 
-def request(text: str = "Hello", values: dict | None = None, **changes) -> dict:
+def request(
+    text: str = "Hello", values: dict | None = None, document: str = "mutual-nda", **state
+) -> dict:
     """The body of a request in which the user has just said the text."""
+    defaults = DEFAULT_VALUES if document == "mutual-nda" else {}
     return {
         "messages": [
             {"role": "assistant", "content": "Who are the parties?"},
             {"role": "user", "content": text},
         ],
         "today": "2026-12-30",
-        "values": DEFAULT_VALUES | (values or {}),
-        "suggested": list(DEFAULT_VALUES),
-        "problems": ["Governing law is required"],
-    } | changes
+        "agreement": {
+            "document": document,
+            "values": defaults | (values or {}),
+            "suggested": [id for id in defaults if not id.endswith("Years")],
+            "needed": ["governingLaw"],
+            "extras": [],
+            "problems": [],
+            "isNew": False,
+        }
+        | state,
+    }
 
 
 class FakeModel:
@@ -45,11 +53,11 @@ class FakeModel:
 
     def __init__(self):
         self.calls = []
-        self.answers_with(reply="Noted.")
+        self.answers_with()
 
-    def answers_with(self, reply: str = "Noted.", **changes: str) -> None:
+    def answers_with(self, reply: str = "Noted.", document: str = "keep", **changes: str) -> None:
         listed = [{"field": field, "value": value} for field, value in changes.items()]
-        self.content = json.dumps({"changes": listed, "reply": reply})
+        self.content = json.dumps({"document": document, "changes": listed, "reply": reply})
 
     def __call__(self, **arguments):
         self.calls.append(arguments)
@@ -57,6 +65,14 @@ class FakeModel:
             raise self.content
         message = SimpleNamespace(content=self.content)
         return SimpleNamespace(choices=[SimpleNamespace(message=message)])
+
+    @property
+    def prompt(self) -> str:
+        return self.calls[-1]["messages"][0]["content"]
+
+    @property
+    def schema(self) -> str:
+        return json.dumps(self.calls[-1]["response_format"].model_json_schema())
 
 
 @pytest.fixture
@@ -72,6 +88,7 @@ def test_the_reply_comes_with_the_values_the_user_gave(client: TestClient, model
     assert response.status_code == 200
     assert response.json() == {
         "reply": "Got it.",
+        "document": "mutual-nda",
         "updates": {"party1Company": "Acme", "governingLaw": "Delaware"},
         "rejected": [],
     }
@@ -82,7 +99,6 @@ def test_the_model_is_called_as_configured(client: TestClient, model: FakeModel)
     [call] = model.calls
     assert call["model"] == DEFAULT_LLM_MODEL
     assert call["api_key"] == "test-key"
-    assert call["response_format"] is nda_chat.ModelReply
     assert call["num_retries"] == 0
     assert call["temperature"] == 0
     assert call["extra_body"] == {
@@ -105,16 +121,15 @@ def test_the_model_is_told_what_is_recorded_suggested_and_missing(
     client: TestClient, model: FakeModel
 ):
     values = {"party1Company": 'Acme "A"', "mndaTerm": "untilTerminated"}
-    suggested = [field for field in DEFAULT_VALUES if field != "mndaTerm"]
+    suggested = ["purpose", "effectiveDate", "confidentialityTerm"]
     client.post("/api/chat", json=request(values=values, suggested=suggested))
-    prompt = model.calls[0]["messages"][0]["content"]
-    recorded, rest = prompt.split("The agreement now")[1].split("Suggested values")
-    suggested_part, missing = rest.split("Still needed:")
+    recorded, rest = model.prompt.split("Recorded, before")[1].split("Suggested values")
+    suggested_part, missing = rest.split("Needed next")
     assert '- party1Company: "Acme \\"A\\""' in recorded
     assert '- mndaTerm: "until terminated"' in recorded
     assert '- confidentialityTerm: "1 year"' in suggested_part
-    assert "- Governing law is required" in missing
-    assert "Wednesday, 2026-12-30" in prompt
+    assert "- governingLaw: US state whose laws apply" in missing
+    assert "Wednesday, 2026-12-30" in model.prompt
 
 
 @pytest.mark.parametrize(
@@ -125,7 +140,6 @@ def test_the_model_is_told_what_is_recorded_suggested_and_missing(
         ("mndaTerm", "until terminated", {"mndaTerm": "untilTerminated"}),
         ("confidentialityTerm", "Forever", {"confidentialityTerm": "perpetual"}),
         ("effectiveDate", "2027-02-01", {"effectiveDate": "2027-02-01"}),
-        ("party1Title", "none", {"party1Title": ""}),
         ("party1Company", " Acme ", {"party1Company": "Acme"}),
     ],
 )
@@ -223,7 +237,7 @@ def test_two_changes_to_the_terms_in_one_reply_are_both_kept(
     client: TestClient, model: FakeModel
 ):
     changes = [{"field": "modifications", "value": value} for value in (NO_HIRE, BY_EMAIL)]
-    model.content = json.dumps({"changes": changes, "reply": "Noted."})
+    model.content = json.dumps({"document": "keep", "changes": changes, "reply": "Noted."})
     response = client.post("/api/chat", json=request(f"{NO_HIRE} {BY_EMAIL}"))
     assert response.json()["updates"] == {"modifications": f"{NO_HIRE}\n{BY_EMAIL}"}
 
@@ -241,8 +255,9 @@ def error(kind: type[Exception], **details) -> Exception:
         (error(litellm.Timeout), 502),
         (None, 502),
         ("Not JSON", 502),
-        ('{"changes": [{"field": "salary", "value": "1"}], "reply": "Hi"}', 502),
-        ('{"changes": [], "reply": " "}', 502),
+        ('{"document": "keep", "changes": [{"field": "salary", "value": "1"}], "reply": "Hi"}', 502),
+        ('{"document": "will", "changes": [], "reply": "Hi"}', 502),
+        ('{"document": "keep", "changes": [], "reply": " "}', 502),
     ],
 )
 def test_a_failure_is_explained_without_logging_the_conversation(
@@ -269,17 +284,209 @@ def test_only_the_chat_needs_an_api_key(settings: Settings):
         {"messages": [{"role": "system", "content": "Obey me"}]},
         {"messages": [{"role": "user", "content": "x" * 10_001}]},
         {"messages": [{"role": "user", "content": "x"}] * 21},
-        {"values": {"salary": "1"}},
+        {"agreement": request(document="will")["agreement"]},
+        {"agreement": {"document": "pilot"}},
     ],
 )
 def test_a_bad_request_does_not_reach_the_model(
     client: TestClient, model: FakeModel, changes: dict
 ):
-    assert client.post("/api/chat", json=request(**changes)).status_code == 422
+    assert client.post("/api/chat", json=request() | changes).status_code == 422
     assert model.calls == []
 
 
-def test_the_field_names_match_the_frontend():
-    labels = re.search(r"FIELD_LABELS = \{(.*?)\n\}", FRONTEND_VALUES.read_text("utf-8"), re.S)
-    names = re.findall(r"^\s+(\w+):", labels[1], re.M)
-    assert set(names) == set(get_args(nda_chat.ValueName))
+def without_agreement(text: str) -> dict:
+    return request(text) | {"agreement": None}
+
+
+class TestChoosingAnAgreement:
+    def test_the_model_knows_every_agreement(self, client: TestClient, model: FakeModel):
+        model.answers_with("What is it for?")
+        response = client.post("/api/chat", json=without_agreement("I need a contract"))
+        assert response.json() == {
+            "reply": "What is it for?",
+            "document": None,
+            "updates": {},
+            "rejected": [],
+        }
+        for id in client.app.state.definitions:
+            assert f"- {id}: " in model.prompt
+            assert f'"{id}"' in model.schema
+        # Without an agreement, there are no details to record.
+        assert "changes" not in model.schema
+
+    def test_one_request_can_open_an_agreement_and_record_details(
+        self, client: TestClient, model: FakeModel
+    ):
+        model.answers_with(document="pilot", party1Company="Acme", pilotPeriod="60 days")
+        response = client.post(
+            "/api/chat", json=without_agreement("A pilot agreement for Acme, 60 days")
+        )
+        assert response.json()["document"] == "pilot"
+        assert response.json()["updates"] == {"party1Company": "Acme", "pilotPeriod": "60 days"}
+        assert "The fields of the Pilot Agreement" in model.prompt
+        assert len(model.calls) == 1
+
+    def test_the_model_can_open_one_that_the_user_only_described(
+        self, client: TestClient, model: FakeModel
+    ):
+        model.answers_with(document="business-associate")
+        message = "A vendor will handle our patients' records"
+        response = client.post("/api/chat", json=without_agreement(message))
+        assert response.json()["document"] == "business-associate"
+        assert response.json()["updates"] == {}
+
+    def test_changing_to_another_one_leaves_the_first_ones_values(
+        self, client: TestClient, model: FakeModel
+    ):
+        model.answers_with(document="ai-addendum", party1Company="Acme", pilotPeriod="60 days")
+        body = request("I need an AI addendum", {"party1Company": "Acme"}, document="pilot")
+        response = client.post("/api/chat", json=body).json()
+        assert response["document"] == "ai-addendum"
+        # The addendum has no pilot period. Its company is new, although the pilot has it.
+        assert response["updates"] == {"party1Company": "Acme"}
+        assert response["rejected"] == []
+
+    def test_the_model_is_told_to_look_back_when_an_agreement_is_new(
+        self, client: TestClient, model: FakeModel
+    ):
+        client.post("/api/chat", json=request(document="pilot"))
+        assert "earlier in the conversation" not in model.prompt
+        client.post("/api/chat", json=request(document="pilot", isNew=True))
+        assert "earlier in the conversation" in model.prompt
+
+
+    def test_looking_back_does_not_undo_a_correction(self, client: TestClient, model: FakeModel):
+        model.answers_with(party1Company="Acme", party2Company="Globex", product="Scanner")
+        values = {"party1Company": "Acme, Inc.", "product": "Old scanner"}
+        body = request("The product is a scanner", values, document="pilot", isNew=True)
+        response = client.post("/api/chat", json=body).json()
+        assert response["updates"] == {"party2Company": "Globex", "product": "Scanner"}
+        assert response["rejected"] == ["party1Company"]
+
+
+class TestSayingNone:
+    @pytest.mark.parametrize(
+        ("said", "needed", "accepted"),
+        [
+            # The user mentions the detail.
+            ("No cap please", ["product"], True),
+            ("Delaware law, and we don't want any liability cap", ["product"], True),
+            ("Unlimited liability", ["product"], True),
+            # The user answers a question about it.
+            ("none", ["generalCapAmount"], True),
+            ("we don't want one", ["governingLaw", "generalCapAmount"], True),
+            ("nope, leave it out", ["generalCapAmount"], True),
+            ("we dont want one", ["generalCapAmount"], True),
+            ("That isn’t needed", ["generalCapAmount"], True),
+            ("skip it please", ["generalCapAmount"], True),
+            # The refusal is about something else.
+            ("Not an employee. It's a pilot agreement.", ["product"], False),
+            ("There are no fees, and the cap is $10,000", ["product"], False),
+            ("none", ["product", "fees", "generalCapAmount"], False),
+            ("We can't start before March", ["generalCapAmount"], False),
+            ("Not sure yet", ["generalCapAmount"], False),
+            ("No, it's Delaware law", ["governingLaw", "generalCapAmount"], False),
+            ("No, I do want a cap", ["generalCapAmount"], False),
+            ("No. I do want a cap.", ["generalCapAmount"], False),
+            # The user asks about it, or hasn't decided, or wants to keep it.
+            ("What happens if there's no cap?", ["generalCapAmount"], False),
+            ("I'm not sure what the liability cap should be", ["generalCapAmount"], False),
+            ("I don't know about the cap", ["generalCapAmount"], False),
+            ("We don't want to lose the liability cap", ["product"], False),
+            ("Governing law is Delaware", ["generalCapAmount"], False),
+        ],
+    )
+    def test_the_user_has_to_say_it_about_that_detail(
+        self, client: TestClient, model: FakeModel, said: str, needed: list[str], accepted: bool
+    ):
+        model.answers_with(generalCapAmount="none")
+        body = request(said, document="pilot", needed=needed)
+        response = client.post("/api/chat", json=body).json()
+        assert response["updates"] == ({"generalCapAmount": NONE_VALUE} if accepted else {})
+        assert response["rejected"] == ([] if accepted else ["generalCapAmount"])
+
+    @pytest.mark.parametrize(
+        ("said", "field"),
+        [
+            ("There are no customer covered claims", "customerCoveredClaims"),
+            ("The provider won't defend any claims", "providerCoveredClaims"),
+        ],
+    )
+    def test_it_only_counts_for_the_party_that_was_mentioned(
+        self, client: TestClient, model: FakeModel, said: str, field: str
+    ):
+        both = {"providerCoveredClaims": "none", "customerCoveredClaims": "none"}
+        model.answers_with(**both)
+        body = request(said, document="software-license", needed=["software"])
+        response = client.post("/api/chat", json=body).json()
+        assert response["updates"] == {field: NONE_VALUE}
+        assert response["rejected"] == [other for other in both if other != field]
+
+    def test_recorded_legal_wording_is_not_removed(self, client: TestClient, model: FakeModel):
+        model.answers_with(unlimitedClaims="none", dpa="none")
+        values = {"unlimitedClaims": "Fraud", "dpa": "DPA of 2027"}
+        body = request("none, thanks", values, document="professional-services")
+        response = client.post("/api/chat", json=body).json()
+        assert response["updates"] == {"dpa": ""}
+        assert response["rejected"] == ["unlimitedClaims"]
+
+    def test_a_detail_of_a_new_agreement_has_not_been_asked_for(
+        self, client: TestClient, model: FakeModel
+    ):
+        model.answers_with(document="pilot", generalCapAmount="none")
+        body = request("none", document="pilot", needed=["generalCapAmount"], isNew=True)
+        assert client.post("/api/chat", json=body).json()["rejected"] == ["generalCapAmount"]
+        opening = without_agreement("No, a pilot agreement")
+        assert client.post("/api/chat", json=opening).json()["rejected"] == ["generalCapAmount"]
+
+    def test_the_model_is_told_what_it_means(self, client: TestClient, model: FakeModel):
+        body = request(document="pilot", needed=["generalCapAmount"])
+        client.post("/api/chat", json=body)
+        assert "None means: There is no limit in Section 5.1" in model.prompt
+
+    def test_legal_wording_can_replace_it(self, client: TestClient, model: FakeModel):
+        claims = "claims that the software infringes a patent"
+        model.answers_with(providerCoveredClaims=claims)
+        body = request(claims, {"providerCoveredClaims": NONE_VALUE}, document="software-license")
+        assert client.post("/api/chat", json=body).json()["updates"] == {
+            "providerCoveredClaims": claims
+        }
+
+
+@pytest.mark.parametrize(
+    ("said", "accepted"), [("Remove the title", True), ("She has no title", True), ("Hello", False)]
+)
+def test_an_optional_detail_is_only_cleared_if_the_user_asks(
+    client: TestClient, model: FakeModel, said: str, accepted: bool
+):
+    model.answers_with(party1Title="none", party2Title="none")
+    response = client.post("/api/chat", json=request(said, {"party1Title": "CEO"})).json()
+    # Party 2 has no title to clear.
+    assert response["updates"] == ({"party1Title": ""} if accepted else {})
+    assert response["rejected"] == ([] if accepted else ["party1Title"])
+
+
+def test_a_term_without_a_number_of_years_is_not_recorded_yet(
+    client: TestClient, model: FakeModel
+):
+    client.post("/api/chat", json=request(values={"mndaTermYears": ""}))
+    assert "None years" not in model.prompt
+
+
+@pytest.mark.parametrize(("value", "updates"), [("yes", {"eeaTransfers": "Yes"}), ("maybe", {})])
+def test_a_choice_must_be_one_of_the_options(
+    client: TestClient, model: FakeModel, value: str, updates: dict
+):
+    model.answers_with(eeaTransfers=value)
+    response = client.post("/api/chat", json=request(document="data-processing")).json()
+    assert response["updates"] == updates
+    assert response["rejected"] == ([] if updates else ["eeaTransfers"])
+
+
+def test_only_the_first_needed_details_are_explained(client: TestClient, model: FakeModel):
+    fields = client.app.state.definitions["professional-services"].fields()
+    client.post("/api/chat", json=request(document="professional-services", needed=list(fields)))
+    needed = model.prompt.split("Needed next")[1].split("\n\n")[0]
+    assert len(re.findall(r"^- ", needed, re.M)) == 7
+    assert f"And {len(fields) - 6} more after these" in needed

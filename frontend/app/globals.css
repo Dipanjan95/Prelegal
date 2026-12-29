@@ -11,6 +11,7 @@
   --color-desk: #e4eaf2;
   --color-blueback: #7f9dc4;
   --color-highlight: #ffe45c;
+  --color-variable: #e3eefa;
   --color-alert: #a8231b;
   --font-sans: var(--font-noto-sans);
   --font-heading: var(--font-besley);

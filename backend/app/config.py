@@ -11,6 +11,7 @@ DEFAULT_LLM_REASONING = "none"
 class Settings:
     database_path: Path
     static_dir: Path
+    documents_dir: Path
     # Without a key, everything except the AI chat works.
     openrouter_api_key: str | None = field(default=None, repr=False)
     llm_model: str = DEFAULT_LLM_MODEL
@@ -26,6 +27,9 @@ class Settings:
             ),
             static_dir=Path(
                 os.getenv("PRELEGAL_STATIC_DIR", BACKEND_DIR.parent / "frontend" / "out")
+            ),
+            documents_dir=Path(
+                os.getenv("PRELEGAL_DOCUMENTS_DIR", BACKEND_DIR.parent / "documents")
             ),
             # Docker Compose passes an empty string for a variable that is not set.
             openrouter_api_key=os.getenv("OPENROUTER_API_KEY") or None,

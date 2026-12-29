@@ -7,6 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from app.api import chat, health
 from app.config import Settings
 from app.database import create_database
+from app.definitions import load_definitions
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -26,6 +27,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         openapi_url="/api/openapi.json",
     )
     app.state.settings = settings
+    app.state.definitions = load_definitions(settings.documents_dir)
     app.include_router(health.router, prefix="/api")
     app.include_router(chat.router, prefix="/api")
     # This matches every path, so it has to come after the API.

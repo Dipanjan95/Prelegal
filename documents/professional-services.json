@@ -1,0 +1,357 @@
+{
+  "id": "professional-services",
+  "name": "Professional Services Agreement",
+  "template": "psa.md",
+  "aliases": [
+    "professional services agreement",
+    "psa",
+    "consulting agreement",
+    "services agreement",
+    "statement of work",
+    "sow",
+    "contractor agreement"
+  ],
+  "summary": "Hires a company to do project work, such as consulting, design or development.",
+  "pageTitle": "Cover Page",
+  "intro": "This Cover Page includes the Key Terms and a Statement of Work (SOW). It incorporates the Common Paper Professional Services Agreement Standard Terms, which follow it.",
+  "parties": [
+    {
+      "role": "Provider",
+      "who": "The company that does the work"
+    },
+    {
+      "role": "Customer",
+      "who": "The company that pays for the work"
+    }
+  ],
+  "addressLabel": "Notice Address",
+  "groups": [
+    {
+      "title": "Statement of Work (SOW)",
+      "fields": [
+        {
+          "id": "services",
+          "label": "Services",
+          "type": "long",
+          "need": "required",
+          "hint": "The work to be done"
+        },
+        {
+          "id": "sowTerm",
+          "label": "SOW Term",
+          "type": "text",
+          "need": "required",
+          "hint": "How long the work lasts, or when it ends",
+          "terms": [
+            "SOW Term"
+          ]
+        },
+        {
+          "id": "deliverables",
+          "label": "Deliverables",
+          "type": "long",
+          "need": "decide",
+          "hint": "What the provider hands over, such as designs or source code",
+          "ifNone": "Nothing is transferred to the Customer under Section 2.1. The Provider also doesn’t promise under Section 6.3 that any work products meet the SOW or don’t infringe other people’s rights.",
+          "keywords": [
+            "deliverable",
+            "work product",
+            "hand over"
+          ],
+          "terms": [
+            "Deliverables",
+            "Deliverable"
+          ]
+        },
+        {
+          "id": "timeOfAssignment",
+          "label": "Time of Assignment",
+          "type": "text",
+          "need": "required",
+          "hint": "When the customer becomes the owner of the deliverables, such as when it has paid in full",
+          "terms": [
+            "Time of Assignment"
+          ],
+          "when": {
+            "field": "deliverables"
+          }
+        },
+        {
+          "id": "acceptance",
+          "label": "Deliverables are subject to Section 1.4 (Acceptance)",
+          "type": "choice",
+          "need": "required",
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "hint": "Whether the customer can check the deliverables and reject them. If so, any that it doesn’t reject in time count as accepted.",
+          "when": {
+            "field": "deliverables"
+          }
+        },
+        {
+          "id": "rejectionPeriod",
+          "label": "Rejection Period",
+          "type": "text",
+          "need": "required",
+          "hint": "How long the customer has to reject a deliverable before it counts as accepted, such as 10 business days",
+          "terms": [
+            "Rejection Period"
+          ],
+          "when": {
+            "field": "acceptance",
+            "is": "Yes"
+          }
+        },
+        {
+          "id": "resubmissionPeriod",
+          "label": "Resubmission Period",
+          "type": "text",
+          "need": "required",
+          "hint": "How long the provider has to fix it and send it again, such as 10 business days",
+          "terms": [
+            "Resubmission Period"
+          ],
+          "when": {
+            "field": "acceptance",
+            "is": "Yes"
+          }
+        },
+        {
+          "id": "fees",
+          "label": "Fees",
+          "type": "long",
+          "need": "required",
+          "hint": "The price, such as $40,000 fixed or $150 an hour",
+          "terms": [
+            "Fees"
+          ]
+        },
+        {
+          "id": "invoicing",
+          "label": "Invoicing",
+          "type": "text",
+          "need": "required",
+          "hint": "When invoices are sent, such as monthly"
+        },
+        {
+          "id": "paymentPeriod",
+          "label": "Payment Period",
+          "type": "text",
+          "need": "required",
+          "hint": "How long the customer has to pay an invoice, such as 30 days",
+          "terms": [
+            "Payment Period"
+          ]
+        },
+        {
+          "id": "currency",
+          "label": "Currency",
+          "type": "text",
+          "need": "optional",
+          "hint": "Only if it isn’t U.S. dollars"
+        },
+        {
+          "id": "customerObligations",
+          "label": "Customer Obligations",
+          "type": "long",
+          "need": "optional",
+          "hint": "What the customer must do or provide for the work",
+          "terms": [
+            "Customer Obligations"
+          ]
+        },
+        {
+          "id": "thirdPartyMaterials",
+          "label": "Third-Party Materials that are allowed",
+          "type": "long",
+          "need": "optional",
+          "hint": "Work by others that the provider may include, such as open source code or stock photos. The customer must also approve its use in writing."
+        },
+        {
+          "id": "insuranceMinimums",
+          "label": "Insurance Minimums",
+          "type": "long",
+          "need": "optional",
+          "hint": "The insurance cover that each party must have",
+          "terms": [
+            "Insurance Minimums"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Key Terms",
+      "fields": [
+        {
+          "id": "effectiveDate",
+          "label": "Effective Date",
+          "type": "date",
+          "need": "required",
+          "default": "today",
+          "hint": "When the agreement starts",
+          "terms": [
+            "Effective Date"
+          ]
+        },
+        {
+          "id": "governingLaw",
+          "label": "Governing Law",
+          "type": "text",
+          "need": "required",
+          "hint": "The state or country whose laws apply, such as the State of Delaware",
+          "terms": [
+            "Governing Law"
+          ]
+        },
+        {
+          "id": "chosenCourts",
+          "label": "Chosen Courts",
+          "type": "text",
+          "need": "required",
+          "hint": "Where disputes are heard, such as the state and federal courts in New Castle County, Delaware",
+          "terms": [
+            "Chosen Courts"
+          ]
+        },
+        {
+          "id": "generalCapAmount",
+          "label": "General Cap Amount",
+          "type": "text",
+          "need": "decide",
+          "hint": "The most that either party can owe: an amount, or a formula such as the fees paid in the last 12 months",
+          "ifNone": "There is no limit in Section 8.1 on what either party can owe.",
+          "nonePrints": "No limit",
+          "keywords": [
+            "cap",
+            "liab",
+            "owe"
+          ],
+          "terms": [
+            "General Cap Amount"
+          ]
+        },
+        {
+          "id": "increasedClaims",
+          "label": "Increased Claims",
+          "type": "wording",
+          "need": "optional",
+          "hint": "Claims with a higher limit than the General Cap Amount",
+          "help": "These claims have their own limit, the Increased Cap Amount. The agreement normally rules out lost profits and other indirect losses, but not for these claims, so a party can owe those too. Examples: breach of confidentiality, or breach of data protection duties.",
+          "terms": [
+            "Increased Claims"
+          ]
+        },
+        {
+          "id": "increasedCapAmount",
+          "label": "Increased Cap Amount",
+          "type": "text",
+          "need": "required",
+          "hint": "The higher limit: an amount, or a formula such as three times the yearly fees",
+          "terms": [
+            "Increased Cap Amount"
+          ],
+          "when": {
+            "field": "increasedClaims"
+          }
+        },
+        {
+          "id": "unlimitedClaims",
+          "label": "Unlimited Claims",
+          "type": "wording",
+          "need": "optional",
+          "hint": "Claims that the liability limits don’t cover",
+          "help": "The limits on liability don’t apply to these claims. Lost profits and other indirect losses are still ruled out, unless the claim is also an Increased Claim or the agreement makes another exception. Examples: fraud, or the duty to defend the other party.",
+          "terms": [
+            "Unlimited Claims"
+          ]
+        },
+        {
+          "id": "providerCoveredClaims",
+          "label": "Provider Covered Claims",
+          "type": "wording",
+          "need": "decide",
+          "hint": "Claims by outsiders that the Provider must defend and pay for",
+          "help": "If someone outside the agreement makes one of these claims against the Customer, the Provider must defend the Customer and pay the costs. Example: a claim that the deliverables infringe someone’s intellectual property.",
+          "ifNone": "The Provider has no duty under Section 9.1 to defend the Customer or pay for claims by outsiders.",
+          "keywords": [
+            "claim",
+            "indemni",
+            "defend"
+          ],
+          "terms": [
+            "Provider Covered Claims",
+            "Provider Covered Claim"
+          ]
+        },
+        {
+          "id": "customerCoveredClaims",
+          "label": "Customer Covered Claims",
+          "type": "wording",
+          "need": "decide",
+          "hint": "Claims by outsiders that the Customer must defend and pay for",
+          "help": "If someone outside the agreement makes one of these claims against the Provider, the Customer must defend the Provider and pay the costs. Example: a claim about materials that the Customer supplied.",
+          "ifNone": "The Customer has no duty under Section 9.2 to defend the Provider or pay for claims by outsiders.",
+          "keywords": [
+            "claim",
+            "indemni",
+            "defend"
+          ],
+          "terms": [
+            "Customer Covered Claims",
+            "Customer Covered Claim"
+          ]
+        },
+        {
+          "id": "additionalWarranties",
+          "label": "Additional Warranties",
+          "type": "wording",
+          "need": "optional",
+          "hint": "Extra promises that either party makes",
+          "help": "The standard terms already contain basic promises, such as having the authority to sign. These are any others. Example: the Provider will keep its security certification.",
+          "terms": [
+            "Additional Warranties"
+          ]
+        },
+        {
+          "id": "customerPolicies",
+          "label": "Customer Policies",
+          "type": "long",
+          "need": "optional",
+          "hint": "The customer’s rules that the provider must follow, such as an on-site safety policy",
+          "terms": [
+            "Customer Policies"
+          ]
+        },
+        {
+          "id": "securityPolicy",
+          "label": "Security Policy",
+          "type": "long",
+          "need": "optional",
+          "hint": "The security rules that the provider must follow",
+          "terms": [
+            "Security Policy"
+          ]
+        },
+        {
+          "id": "dpa",
+          "label": "DPA",
+          "type": "text",
+          "need": "optional",
+          "hint": "The parties’ data processing agreement and its date, if they have one",
+          "terms": [
+            "DPA"
+          ]
+        },
+        {
+          "id": "attachedDocuments",
+          "label": "Attached documents",
+          "type": "long",
+          "need": "optional",
+          "hint": "Policies or other documents that are part of this agreement"
+        }
+      ]
+    }
+  ]
+}

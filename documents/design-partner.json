@@ -1,0 +1,122 @@
+{
+  "id": "design-partner",
+  "name": "Design Partner Agreement",
+  "template": "design-partner-agreement.md",
+  "aliases": [
+    "design partner agreement",
+    "design partner",
+    "early access agreement",
+    "beta agreement",
+    "beta test agreement"
+  ],
+  "summary": "Gives a company early access to an unfinished product in return for feedback.",
+  "pageTitle": "Cover Page",
+  "intro": "This Cover Page incorporates the Common Paper Design Partner Agreement Standard Terms, which follow it.",
+  "parties": [
+    {
+      "role": "Provider",
+      "who": "The company that is building the product"
+    },
+    {
+      "role": "Partner",
+      "who": "The company that tries it and gives feedback"
+    }
+  ],
+  "addressLabel": "Notice Address",
+  "groups": [
+    {
+      "title": "The program",
+      "fields": [
+        {
+          "id": "product",
+          "label": "Product",
+          "type": "long",
+          "need": "required",
+          "hint": "What the partner will try out"
+        },
+        {
+          "id": "program",
+          "label": "Program",
+          "type": "long",
+          "need": "required",
+          "hint": "How the partner takes part, such as a feedback call every two weeks",
+          "terms": [
+            "Program"
+          ]
+        },
+        {
+          "id": "effectiveDate",
+          "label": "Effective Date",
+          "type": "date",
+          "need": "required",
+          "default": "today",
+          "hint": "When the agreement starts",
+          "terms": [
+            "Effective Date"
+          ]
+        },
+        {
+          "id": "term",
+          "label": "Term",
+          "type": "text",
+          "need": "required",
+          "hint": "How long the program lasts, such as 6 months",
+          "terms": [
+            "Term"
+          ]
+        },
+        {
+          "id": "fees",
+          "label": "Fees",
+          "type": "text",
+          "need": "decide",
+          "hint": "What the partner pays, and when",
+          "ifNone": "The Partner doesn’t pay anything.",
+          "keywords": [
+            "fee",
+            "free",
+            "pay",
+            "charge",
+            "cost",
+            "price"
+          ],
+          "terms": [
+            "Fees"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Legal terms",
+      "fields": [
+        {
+          "id": "governingLaw",
+          "label": "Governing Law",
+          "type": "text",
+          "need": "required",
+          "hint": "The state or country whose laws apply, such as the State of Delaware",
+          "terms": [
+            "Governing Law"
+          ]
+        },
+        {
+          "id": "chosenCourts",
+          "label": "Chosen Courts",
+          "type": "text",
+          "need": "required",
+          "hint": "Where disputes are heard, such as the state and federal courts in New Castle County, Delaware",
+          "terms": [
+            "Chosen Courts"
+          ]
+        },
+        {
+          "id": "attachedDocuments",
+          "label": "Attached documents",
+          "type": "long",
+          "need": "optional",
+          "hint": "Policies or other documents that are part of this agreement"
+        }
+      ]
+    }
+  ]
+}

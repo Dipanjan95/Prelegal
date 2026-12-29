@@ -1,0 +1,87 @@
+{
+  "id": "business-associate",
+  "name": "Business Associate Agreement",
+  "template": "BAA.md",
+  "aliases": [
+    "business associate agreement",
+    "business associate",
+    "baa",
+    "hipaa agreement"
+  ],
+  "summary": "Protects health information (PHI) that a provider handles, as HIPAA requires.",
+  "pageTitle": "Cover Page",
+  "intro": "This Cover Page incorporates the Common Paper BAA Standard Terms Version 1.0, which are posted at https://commonpaper.com/standards/business-associate-agreement/1.0 and follow this page.",
+  "parties": [
+    {
+      "role": "Provider",
+      "who": "The company that handles the health information"
+    },
+    {
+      "role": "Company",
+      "who": "The health care company that the information comes from"
+    }
+  ],
+  "addressLabel": null,
+  "groups": [
+    {
+      "title": "Key details",
+      "fields": [
+        {
+          "id": "mainAgreement",
+          "label": "Agreement",
+          "type": "text",
+          "need": "required",
+          "hint": "The main agreement for the provider’s services, and its date",
+          "terms": [
+            "Agreement"
+          ]
+        },
+        {
+          "id": "baaEffectiveDate",
+          "label": "BAA Effective Date",
+          "type": "date",
+          "need": "required",
+          "default": "today",
+          "hint": "When this BAA starts",
+          "terms": [
+            "BAA Effective Date"
+          ]
+        },
+        {
+          "id": "breachNotificationPeriod",
+          "label": "Breach Notification Period",
+          "type": "text",
+          "need": "required",
+          "hint": "How soon the provider must report a misuse of health information, such as 5 business days",
+          "terms": [
+            "Breach Notification Period"
+          ]
+        },
+        {
+          "id": "limitations",
+          "label": "Limitations",
+          "type": "wording",
+          "need": "decide",
+          "hint": "Limits on what the provider may do with the health information",
+          "nonePrints": "No additional limitations",
+          "help": "Without limits, the Provider may use the health information outside the United States to provide the services, remove identities from it, combine it for the Provider’s own purposes, and share it with subcontractors that agree in writing to protect it. Example of a limit: health information must stay in the United States.",
+          "ifNone": "The Provider may use health information outside the United States to provide the services, de-identify it, aggregate it for its own purposes, and share it with subcontractors that agree in writing to protect it, as Sections 1.7 and 3 allow.",
+          "keywords": [
+            "limit",
+            "restrict"
+          ],
+          "terms": [
+            "Limitations"
+          ]
+        },
+        {
+          "id": "attachedDocuments",
+          "label": "Attached documents",
+          "type": "long",
+          "need": "optional",
+          "hint": "Policies or other documents that are part of this agreement"
+        }
+      ]
+    }
+  ]
+}
