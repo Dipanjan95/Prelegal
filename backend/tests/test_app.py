@@ -47,6 +47,17 @@ def test_the_frontend_is_served(client: TestClient, path: str, status: int, text
     assert response.text == text
 
 
+@pytest.mark.parametrize("path", ["/", "/create/", "/missing/"])
+def test_browsers_check_for_a_new_version_of_the_frontend(client: TestClient, path: str):
+    # Otherwise they can go on showing the old one after an update.
+    response = client.get(path)
+    assert response.headers["cache-control"] == "no-cache"
+    if response.status_code == 200:
+        again = client.get(path, headers={"If-None-Match": response.headers["etag"]})
+        assert again.status_code == 304
+        assert again.headers["cache-control"] == "no-cache"
+
+
 def test_the_app_does_not_start_without_the_frontend(settings: Settings):
     with pytest.raises(RuntimeError, match="does not exist"):
         create_app(replace(settings, static_dir=settings.static_dir / "missing"))

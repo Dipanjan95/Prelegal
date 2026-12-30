@@ -1,3 +1,4 @@
+import time
 from uuid import uuid4
 
 import pytest
@@ -47,6 +48,8 @@ def test_saving_again_changes_the_same_document(client: TestClient):
 def test_the_document_that_changed_last_is_first(client: TestClient):
     first, second = save(client), save(client)
     assert [d["id"] for d in client.get("/api/documents").json()] == [second, first]
+    # The clock of Windows only moves every 16 ms, and the times have to differ.
+    time.sleep(0.02)
     save(client, first)
     assert [d["id"] for d in client.get("/api/documents").json()] == [first, second]
 
@@ -105,6 +108,16 @@ def test_a_draft_that_prelegal_cannot_open_is_refused(client: TestClient, change
     response = client.put(f"/api/documents/{uuid4()}", json=draft(**changes))
     assert response.status_code == 422
     assert client.get("/api/documents").json() == []
+
+
+@pytest.mark.parametrize("edits", [r'{"party1Company": "\ud83d"}', r'{"\ud83d": 1}', '{"fees": NaN}'])
+def test_details_that_are_not_text_are_refused(client: TestClient, edits: str):
+    # The answer can't repeat them, because they can't be sent as JSON.
+    body = f'{{"kind": "pilot", "edits": {edits}, "startedOn": "2026-12-30"}}'
+    headers = {"Content-Type": "application/json"}
+    response = client.put(f"/api/documents/{uuid4()}", content=body, headers=headers)
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"][:2] == ["body", "edits"]
 
 
 def test_the_kind_of_a_document_cannot_change(client: TestClient):

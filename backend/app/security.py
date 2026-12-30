@@ -52,14 +52,19 @@ class FailedSignIns:
         self._lock = Lock()
         self._times: dict[str, list[float]] = {}
 
-    def is_blocked(self, email: str) -> bool:
+    def try_add(self, email: str) -> bool:
+        """
+        Counts a password as wrong, unless there were too many already. Returns whether
+        it may be checked. This comes before checking it, so that guesses sent at the
+        same time all count, and `clear` follows if the password was right.
+        """
         with self._lock:
             self._forget_old()
-            return len(self._times.get(email, [])) >= self.LIMIT
-
-    def add(self, email: str) -> None:
-        with self._lock:
-            self._times.setdefault(email, []).append(self._clock())
+            times = self._times.setdefault(email, [])
+            if len(times) >= self.LIMIT:
+                return False
+            times.append(self._clock())
+            return True
 
     def clear(self, email: str) -> None:
         with self._lock:

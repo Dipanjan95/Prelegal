@@ -243,6 +243,37 @@ describe("My documents", () => {
     ]);
   });
 
+  test("a document can't be kept once it is being deleted", async () => {
+    show([savedDocument()]);
+    await userEvent.click(within((await rows())[0]).getByRole("button", { name: /^Delete/ }));
+    let finish!: (response: Response) => void;
+    fetchMock.mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+    await press("Delete document");
+    await press("Keep it");
+    await userEvent.keyboard("{Escape}");
+    expect(screen.getByRole("dialog", { name: "Delete this document?" })).toBeTruthy();
+    finish(new Response(null, { status: 204 }));
+    expect(await screen.findByText("Start your first document")).toBeTruthy();
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  test("deleting a document with unsaved changes ends the warning about them", async () => {
+    const document = savedDocument();
+    saver.open(document);
+    vi.stubGlobal("fetch", async (url: string, init?: RequestInit) =>
+      init?.method === "PUT" ? Promise.reject(new TypeError("offline")) : fetchMock(url, init),
+    );
+    saver.schedule({ ...document, edits: { party1Company: "Acme, Inc." } }, 0);
+    show([document]);
+    expect(await screen.findByText("Your last changes aren’t saved.")).toBeTruthy();
+
+    await userEvent.click(within((await rows())[0]).getByRole("button", { name: /^Delete/ }));
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+    await press("Delete document");
+    expect(await screen.findByText("Start your first document")).toBeTruthy();
+    expect(screen.queryByText("Your last changes aren’t saved.")).toBeNull();
+  });
+
   test("a document that couldn't be deleted stays, and is still saved", async () => {
     const document = savedDocument();
     show([document]);

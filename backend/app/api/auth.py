@@ -31,6 +31,9 @@ def normalize_email(email: str) -> str:
     email = email.strip().lower()
     if len(email) > 254 or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
         raise ValueError("Not an email address")
+    # JSON can have invisible characters, and half of a character, which can't be stored.
+    if not email.isprintable():
+        raise ValueError("Not an email address")
     return email
 
 
@@ -65,11 +68,10 @@ def sign_in(
     body: Credentials, request: Request, response: Response, connection: Connection
 ) -> Account:
     failed_sign_ins = request.app.state.failed_sign_ins
-    if failed_sign_ins.is_blocked(body.email):
+    if not failed_sign_ins.try_add(body.email):
         raise HTTPException(429, "Too many wrong passwords. Try again in 15 minutes.")
     user = check_password(connection, body.email, body.password)
     if not user:
-        failed_sign_ins.add(body.email)
         raise HTTPException(401, "The email or password is wrong.")
     failed_sign_ins.clear(body.email)
     return sign_in_browser(user, request, response, connection)
