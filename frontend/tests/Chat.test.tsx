@@ -181,6 +181,18 @@ test("the AI is told what is recorded, suggested and missing", async () => {
   expect(agreement.problems).toEqual([]);
 });
 
+test.each(["", "150"])("the AI is told that a term of %j years isn't finished", async (years) => {
+  await show("Edit details");
+  const count = screen.getByLabelText("MNDA term in years");
+  await userEvent.clear(count);
+  if (years) await userEvent.type(count, years);
+  await show("Chat");
+  fetchMock.mockResolvedValueOnce(answer());
+  await say("What is left?");
+  await conversation().findByText("Nothing new was recorded.");
+  expect(sentBody().agreement.needed).toContain("mndaTerm");
+});
+
 test("a value that could not be used is pointed out", async () => {
   fetchMock.mockResolvedValueOnce(answer({}, ["effectiveDate"]));
   await say("Start on February 30");

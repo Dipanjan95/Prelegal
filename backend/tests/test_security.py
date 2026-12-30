@@ -31,18 +31,17 @@ def test_guessing_is_blocked_for_a_while():
     now = 1000.0
     failed = FailedSignIns(clock=lambda: now)
     for _ in range(FailedSignIns.LIMIT):
-        assert not failed.is_blocked("ada@example.com")
-        failed.add("ada@example.com")
-    assert failed.is_blocked("ada@example.com")
-    assert not failed.is_blocked("bob@example.com")
+        assert failed.try_add("ada@example.com")
+    assert not failed.try_add("ada@example.com")
+    assert failed.try_add("bob@example.com")
 
     now += FailedSignIns.WINDOW_SECONDS
-    assert not failed.is_blocked("ada@example.com")
+    assert failed.try_add("ada@example.com")
 
 
 def test_signing_in_forgets_the_failures():
     failed = FailedSignIns()
     for _ in range(FailedSignIns.LIMIT):
-        failed.add("ada@example.com")
+        failed.try_add("ada@example.com")
     failed.clear("ada@example.com")
-    assert not failed.is_blocked("ada@example.com")
+    assert failed.try_add("ada@example.com")

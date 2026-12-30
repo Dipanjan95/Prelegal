@@ -105,8 +105,7 @@ export function validate(definition: Definition, values: Values): Errors {
     const error = textError(field, value) ?? incompleteError(field, value);
     if (error) errors[field.id] = `${field.label} ${error}`;
 
-    const hasYears = field.years && value === "fixed";
-    if (hasYears && !isYearCount(cleanText(values[field.years!] ?? ""))) {
+    if (needsYears(field, values)) {
       errors[field.years!] = `${field.label} in years must be a whole number from 1 to 99`;
     }
   }
@@ -115,11 +114,18 @@ export function validate(definition: Definition, values: Values): Errors {
 
 /** The fields that still need a value from the user, starting with the companies. */
 export function neededFields(definition: Definition, values: Values): Field[] {
-  const needed = activeFields(definition, values).filter((field) =>
-    incompleteError(field, cleanText(values[field.id] ?? "")),
+  const needed = activeFields(definition, values).filter(
+    (field) =>
+      incompleteError(field, cleanText(values[field.id] ?? "")) || needsYears(field, values),
   );
   const isCompany = (field: Field) => /^party\dCompany$/.test(field.id);
   return [...needed.filter(isCompany), ...needed.filter((field) => !isCompany(field))];
+}
+
+/** Whether a field is a fixed term that still needs a usable number of years. */
+function needsYears(field: Field, values: Values): boolean {
+  if (!field.years || cleanText(values[field.id] ?? "") !== "fixed") return false;
+  return !isYearCount(cleanText(values[field.years] ?? ""));
 }
 
 function textError(field: Field, value: string): string | undefined {

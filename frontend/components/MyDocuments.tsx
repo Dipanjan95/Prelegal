@@ -154,6 +154,7 @@ export function MyDocuments({ definitions }: { definitions: Definition[] }) {
           onClose={() => setDeleting(null)}
           onDeleted={() => {
             setDeleting(null);
+            setHasUnsaved(saver.hasUnsaved());
             // The button that opened the dialog is gone too.
             heading.current?.focus();
             setDocuments((current) =>
@@ -200,7 +201,8 @@ function DeleteDialog({
   }
 
   return (
-    <Dialog title="Delete this document?" onCancel={onClose}>
+    // It is too late to keep the document once it is being deleted.
+    <Dialog title="Delete this document?" onCancel={isDeleting ? undefined : onClose}>
       <p className="mt-2 mb-6 wrap-anywhere">
         You can’t get the {title} back.
       </p>
@@ -216,7 +218,12 @@ function DeleteDialog({
         >
           {isDeleting ? "Deleting…" : "Delete document"}
         </button>
-        <button type="button" onClick={onClose} className={SECONDARY_BUTTON_STYLE}>
+        <button
+          type="button"
+          disabled={isDeleting}
+          onClick={onClose}
+          className={SECONDARY_BUTTON_STYLE}
+        >
           Keep it
         </button>
       </div>

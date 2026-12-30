@@ -1,11 +1,12 @@
 import logging
 import sqlite3
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 
 import pytest
 from fastapi.testclient import TestClient
 
-from app import accounts
+from app import accounts, security
 from app.accounts import SESSION_COOKIE, SESSION_SECONDS
 from app.config import Settings
 from app.main import create_app
@@ -85,6 +86,22 @@ def test_guessing_passwords_is_blocked(client: TestClient):
     assert client.post("/api/auth/session", json=ADA).status_code == 429
 
 
+def test_guessing_many_passwords_at_once_is_blocked_too(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+):
+    # A real hash is slow enough for the guesses to overlap.
+    monkeypatch.setitem(security.SCRYPT, "n", 2**14)
+
+    def guess(number: int) -> int:
+        body = ADA | {"password": f"guess {number}"}
+        return client.post("/api/auth/session", json=body).status_code
+
+    with ThreadPoolExecutor(FailedSignIns.LIMIT * 2) as pool:
+        statuses = list(pool.map(guess, range(FailedSignIns.LIMIT * 2)))
+    assert statuses.count(401) == FailedSignIns.LIMIT
+    assert statuses.count(429) == FailedSignIns.LIMIT
+
+
 @pytest.mark.parametrize("token", ["", "forged"])
 def test_a_forged_session_is_refused(anonymous: TestClient, token: str):
     anonymous.cookies.set(SESSION_COOKIE, token)
@@ -111,6 +128,7 @@ def test_a_restart_erases_accounts(client: TestClient, settings: Settings):
     [
         ({"email": "ada"}, "Enter an email address"),
         ({"email": f"{'a' * 250}@example.com"}, "Enter an email address"),
+        ({"email": "ada\0@example.com"}, "Enter an email address"),
         ({"password": "secret7"}, "from 8 to 200 characters"),
         ({"password": "secret" * 40}, "from 8 to 200 characters"),
         ({"password": ["secret"]}, "from 8 to 200 characters"),
@@ -132,6 +150,15 @@ def test_a_password_that_is_not_text_is_refused(anonymous: TestClient):
     headers = {"Content-Type": "application/json"}
     response = anonymous.post("/api/auth/sign-up", content=body, headers=headers)
     assert response.status_code == 422
+
+
+@pytest.mark.parametrize("path", ["sign-up", "session"])
+def test_an_email_that_is_not_text_is_refused(anonymous: TestClient, path: str):
+    body = r'{"email": "ada\ud800@example.com", "password": "password 1"}'
+    headers = {"Content-Type": "application/json"}
+    response = anonymous.post(f"/api/auth/{path}", content=body, headers=headers)
+    assert response.status_code == 422
+    assert "Enter an email address" in response.json()["detail"]
 
 
 def test_other_sites_cannot_send_requests(client: TestClient):
